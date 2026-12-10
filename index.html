@@ -1401,6 +1401,20 @@ select.sel{height:40px;padding:0 12px}
 .cp-d{height:36px!important;font-size:12.5px}
 .cp-add{display:flex;gap:8px}
 .cp-add .inp{flex:1}
+.ciclos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.ciclo{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ciclo-h{display:flex;flex-direction:column}
+.ciclo-h b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ciclo-o{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ciclo-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:16px;background:var(--surface-2);border:1px solid transparent;transition:background .12s,border-color .12s}
+.ciclo-b b{font-size:13px;font-weight:600;color:var(--text)}
+.ciclo-b span{font-size:11.5px;color:var(--text-3)}
+.ciclo-b:hover{background:var(--accent-soft);border-color:var(--vde)}
+.cp-dt{align-self:end;border:1px dashed var(--line);border-radius:12px;padding:0 12px;min-height:40px;display:flex;flex-direction:column;justify-content:center}
+.cp-dt[open]{padding:8px 12px;gap:8px}
+.cp-dt summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text-2);min-height:22px}
+.cp-dt summary::-webkit-details-marker{display:none}
+.cp-dt .fclear{align-self:flex-start;padding:0}
 .cp-sheet .sh-f [data-criar]{margin-left:auto}
 @media (max-width:620px){
   .cp-top{grid-template-columns:1fr}
@@ -2019,7 +2033,7 @@ const VIEWS=[
   {id:'painel',ic:'chart',t:'Painel de produção',sub:'Categorias, formatos e frequência do que estamos postando',g:1},
   {id:'perf',ic:'heart',t:'Resultados',sub:'Alcance e engajamento',g:1},
   {id:'events',ic:'flag',t:'Acontecimentos',sub:'Lançamentos, campanhas e datas',g:1},
-  {id:'marcos',ic:'star',t:'Marcos',sub:'Fases, resultados e turmas: os temas que têm que ter',g:1},
+  {id:'marcos',ic:'star',t:'Marcos',sub:'Ciclos que se repetem e os temas que têm que ter',g:1},
   {id:'hoab',ic:'oab',t:'Conteúdos OAB',sub:'Histórico 2022–2026',g:3},
   {id:'hcon',ic:'concursos',t:'Conteúdos Concursos',sub:'Histórico set/2025–set/2026',g:3},
   {id:'aut',ic:'sparkle',t:'Automações',sub:'Sempre que… então…',g:2},
@@ -6177,14 +6191,20 @@ function viewMarcos(root){
   pass.reverse();
   const topo=`<div class="toolbar"><p class="rsub" style="margin:0;flex:1 1 260px;min-width:0"><span class="info-i" title="Cadastre os momentos que se repetem e os temas que têm que ter em cada um. Quando chega a época, a lista aparece aqui e no kanban.">${I('info',15)}</span></p>
     ${ro?'':`<div class="g"><button class="btn sec" id="moNovo">${I('plus',16)}Novo marco</button>${S.marcos.size?`<button class="btn" id="moData">${I('calendar',16)}Nova data</button>`:''}</div>`}</div>`;
+  const ciclos=`<div class="ghd"><i class="dot" style="--c:var(--mag)"></i>Ciclos que se repetem</div>
+    <p class="rsub" style="margin:-4px 0 12px">Clique na fase e no momento para ver o banco de temas que têm que ser falados e escolher o que vai para o kanban.</p>
+    <div class="ciclos">${CAMP_FASES.map(f=>`<div class="ciclo"><div class="ciclo-h"><b>${esc(f.nome)}</b><span class="rsub">${esc(f.sub)}</span></div>
+      <div class="ciclo-o">${campObjsDe(f.id).map(o=>{const n=campSugestoes(f.id,o).length;
+        return `<button class="ciclo-b" data-ciclo="${f.id}|${o}" ${ro?'disabled':''}><b>${esc(CAMP_OBJ[o].nome)}</b><span>${n} ${n===1?'tema':'temas'}</span></button>`}).join('')}</div></div>`).join('')}</div>
+    <div style="height:22px"></div>`;
   if(!S.marcos.size){
-    root.innerHTML=topo+`<div class="panel empty"><b>Nenhum marco cadastrado</b><p>Comece com os de sempre (1ª e 2ª fase, resultados, repescagem e turmas) e depois inclua os temas obrigatórios de cada um.</p>
+    root.innerHTML=topo+ciclos+`<div class="panel empty"><b>Nenhum marco cadastrado</b><p>Comece com os de sempre (1ª e 2ª fase, resultados, repescagem e turmas) e depois inclua os temas obrigatórios de cada um.</p>
       ${ro?'':`<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn" id="moSeed">${I('sparkle',16)}Criar os marcos sugeridos</button><button class="btn sec" id="moNovo2">Criar do zero</button></div>`}</div>`;
     ligarMarcos(root);return;
   }
   const sec=(tit,cor,arr,vazio)=>`<div class="ghd"><i class="dot" style="--c:${cor}"></i>${tit} <span class="n">${arr.length}</span></div>
     ${arr.length?`<div class="mos">${arr.map(cartaoEdicao).join('')}</div>`:`<p class="rsub" style="margin:0 0 6px">${vazio}</p>`}`;
-  root.innerHTML=topo
+  root.innerHTML=topo+ciclos+`<details class="mo-pass" ${agora.length?'open':''}><summary class="ghd"><i class="dot" style="--c:var(--text-3)"></i>Marcos com data (opcional)</summary><div style="height:10px"></div>`
     +sec('Na época agora','var(--accent)',agora,'Nenhum marco na época de posts agora.')
     +`<div style="height:18px"></div>`
     +sec('Próximas datas','var(--accent-2)',prox,'Nenhuma data futura. Quando sair o calendário, use “Nova data”.')
@@ -6194,8 +6214,8 @@ function viewMarcos(root){
         <div class="mtipo-h"><i class="dot"></i><b>${esc(m.nome)}</b></div>
         <span class="rsub">${ts.length} ${ts.length===1?'tema obrigatório':'temas obrigatórios'} · ${prx?'próxima em <b>'+fmtCurto(prx.date)+'</b>':'sem data marcada'}</span>
         ${ts.length?`<ul>${ts.slice(0,4).map(t=>`<li>${esc(t.t)}</li>`).join('')}${ts.length>4?`<li class="rsub">e mais ${ts.length-4}</li>`:''}</ul>`:''}
-        ${ro?'':`<div class="mtipo-a"><button class="btn sec" data-moedit="${m.id}">${I('edit',14)}${ts.length?'Editar temas':'Cadastrar temas'}</button><button class="btn sec" data-modata="${m.id}">${I('calendar',14)}Nova data</button><button class="btn sec icon" data-model="${m.id}" title="Excluir marco" aria-label="Excluir marco ${esc(m.nome)}">${I('trash',15)}</button></div>`}
-      </div>`}).join('')||`<p class="rsub">Nenhum marco bate com a busca.</p>`}</div>`
+        ${ro?'':`<div class="mtipo-a"><button class="btn sec" data-moedit="${m.id}">${I('edit',14)}${ts.length?'Editar temas':'Cadastrar temas'}</button>${ts.length?`<button class="btn" data-mopuxa="${m.id}">${I('plus',14)}Puxar temas</button>`:''}<button class="btn sec" data-modata="${m.id}">${I('calendar',14)}Data</button><button class="btn sec icon" data-model="${m.id}" title="Excluir marco" aria-label="Excluir marco ${esc(m.nome)}">${I('trash',15)}</button></div>`}
+      </div>`}).join('')||`<p class="rsub">Nenhum marco bate com a busca.</p>`}</div></details>`
     +(pass.length?`<details class="mo-pass"><summary class="ghd"><i class="dot" style="--c:var(--text-3)"></i>Já passaram <span class="n">${pass.length}</span></summary><div class="mos">${pass.map(cartaoEdicao).join('')}</div></details>`:'');
   ligarMarcos(root);
 }
@@ -6207,6 +6227,8 @@ function ligarMarcos(root){
   on('#moSeed',async ev=>{ev.currentTarget.disabled=true;await semearMarcos()});
   $$('[data-moedit]',root).forEach(b=>b.onclick=()=>abrirMarco(b.dataset.moedit));
   $$('[data-modata]',root).forEach(b=>b.onclick=()=>abrirOcorrencia(null,b.dataset.modata));
+  $$('[data-ciclo]',root).forEach(b=>b.onclick=()=>{const[f,o]=b.dataset.ciclo.split('|');abrirCampanha({fase:f,obj:o})});
+  $$('[data-mopuxa]',root).forEach(b=>b.onclick=()=>abrirCampanha({marco:b.dataset.mopuxa}));
   $$('[data-model]',root).forEach(b=>b.onclick=()=>excluirMarco(b.dataset.model));
   $$('[data-moed]',root).forEach(b=>b.onclick=()=>abrirOcorrencia(b.dataset.moed));
   $$('[data-mok]',root).forEach(c=>c.onchange=()=>{const[e,t]=c.dataset.mok.split('|');marcarTema(e,t,c.checked)});
@@ -6535,8 +6557,9 @@ function campDataTema(base,t){
   const n=Math.max(0,+t.dias||0);
   return t.quando==='antes'?somaDias(base,-n):t.quando==='depois'?somaDias(base,n):base;
 }
-function campQuando(t){
+function campQuando(t,comData){
   const n=+t.dias||0;
+  if(!comData)return t.quando==='antes'?'Antes do marco':t.quando==='depois'?'Depois do marco':'No marco';
   if(t.quando==='antes')return n===1?'1 dia antes':n+' dias antes';
   if(t.quando==='depois')return n===1?'1 dia depois':n+' dias depois';
   return 'No dia';
@@ -6547,13 +6570,13 @@ function campFormatoId(nm){
   const f=fs.find(x=>norm(x.name)===n)||fs.find(x=>n.includes(norm(x.name))||norm(x.name).includes(n));
   return f?f.id:null;
 }
-function abrirCampanha(){
+function abrirCampanha(opt){
   if(!S.canWrite){aviso('Você tem acesso de leitura neste board.');return}
-  const st={passo:1,fase:null,obj:null,data:'',destino:null,itens:[],marcar:true,extras:[]};
+  const st={passo:1,fase:null,obj:null,data:'',destino:null,itens:[],marcar:true,extras:[],marco:null};
   const destinos=()=>[['__ideia','Banco de ideias'],...S.board.columns.map(c=>[c.id,c.name])];
   const destPadrao=()=>{const c=S.board.columns.find(c=>/produ/i.test(c.name))||S.board.columns.find(c=>/ideia|briefing/i.test(c.name))||S.board.columns[0];return c?c.id:'__ideia'};
   const optDest=sel=>destinos().map(([v,n])=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(n)}</option>`).join('');
-  const passos=()=>`<div class="cp-steps">${['Fase','Objetivo','Temas'].map((n,i)=>`<span class="${st.passo===i+1?'on':st.passo>i+1?'ok':''}"><i>${st.passo>i+1?I('check',12):i+1}</i>${n}</span>`).join('')}</div>`;
+  const passos=()=>st.marco?'':`<div class="cp-steps">${['Fase','Objetivo','Temas'].map((n,i)=>`<span class="${st.passo===i+1?'on':st.passo>i+1?'ok':''}"><i>${st.passo>i+1?I('check',12):i+1}</i>${n}</span>`).join('')}</div>`;
   let ui;
   const pintar=()=>{
     const el=ui.el,b=$('.sh-b',el),f=$('.sh-f',el);
@@ -6569,39 +6592,42 @@ function abrirCampanha(){
       f.innerHTML=`<button class="btn sec" data-volta>${I('arrowleft',15)}Voltar</button>`;
       $$('[data-obj]',b).forEach(x=>x.onclick=()=>{
         if(st.obj!==x.dataset.obj){
-          st.obj=x.dataset.obj;st.data=campProxData(st.fase,st.obj);st.destino=st.destino||destPadrao();
+          st.obj=x.dataset.obj;st.destino=st.destino||destPadrao();
           const sug=campSugestoes(st.fase,st.obj),hist=campHistorico(st.fase,st.obj);
           st.itens=[...sug.map(t=>({...t,on:true,dest:st.destino})),...hist.map(t=>({...t,on:false,dest:'__ideia'}))];
         }
         st.passo=3;pintar();
       });
     }else{
-      const obj=CAMP_OBJ[st.obj];
+      const mk=st.marco&&acharMarco(st.marco);
+      const obj=mk?{nome:mk.nome,data:'Data do marco'}:CAMP_OBJ[st.obj];
       const linha=t=>{const dt=campDataTema(st.data,t);
         return `<div class="cp-i ${t.on?'on':''}" data-ci="${esc(t.id)}">
           <label class="cp-ck"><input type="checkbox" ${t.on?'checked':''} data-cck aria-label="Incluir ${esc(t.t)}"></label>
           <div class="cp-it"><b>${esc(t.t)}</b>
-            <span class="rsub">${t.orig==='hist'?`Já postado em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
+            <span class="rsub">${t.orig==='hist'?`Já postado em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
           <select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
         </div>`};
       const sug=st.itens.filter(t=>t.orig!=='hist'),hist=st.itens.filter(t=>t.orig==='hist'),n=st.itens.filter(t=>t.on).length;
-      b.innerHTML=passos()+`<p class="cp-q">${esc(fase.nome)} · ${esc(obj.nome)}</p>
+      b.innerHTML=passos()+`<p class="cp-q">${mk?'Temas do marco':esc(fase.nome)+' · '+esc(obj.nome)}</p>
         <div class="cp-top">
-          <div><label class="f" for="cpData">${esc(obj.data)}</label><input class="inp" type="date" id="cpData" value="${esc(st.data)}"></div>
           <div><label class="f" for="cpDest">Mandar tudo para</label><select class="sel" id="cpDest">${optDest(st.destino)}</select></div>
+          <details class="cp-dt" ${st.data?'open':''}><summary>${I('calendar',14)}${st.data?'Data: '+fmtCurto(st.data):'Definir uma data (opcional)'}</summary>
+            <input class="inp" type="date" id="cpData" value="${esc(st.data)}" aria-label="${esc(obj.data)}">
+            ${st.data?'<button class="fclear" id="cpSemData">Tirar a data</button>':''}</details>
         </div>
-        <p class="rsub" style="margin:2px 0 0">${st.data?'As datas dos posts são calculadas a partir desse dia.':'Sem data, os posts entram sem dia marcado.'}</p>
         <div class="cp-sec"><span>Temas que têm que ser falados</span><button class="fclear" data-todos="s">${sug.every(t=>t.on)?'Desmarcar todos':'Marcar todos'}</button></div>
         <div class="cp-l">${sug.map(linha).join('')}</div>
-        <div class="cp-add"><input class="inp" id="cpNovo" placeholder="Novo tema para este banco e Enter"><button class="btn sec" id="cpAdd">${I('plus',15)}Incluir</button></div>
+        <div class="cp-add"><input class="inp" id="cpNovo" placeholder="${mk?'Novo tema para este marco':'Novo tema para este banco'} e Enter"><button class="btn sec" id="cpAdd">${I('plus',15)}Incluir</button></div>
         ${hist.length?`<div class="cp-sec"><span>Já postamos nesse momento (Trello)</span><button class="fclear" data-todos="h">${hist.every(t=>t.on)?'Desmarcar todos':'Marcar todos'}</button></div>
         <div class="cp-l">${hist.map(linha).join('')}</div>`:''}
-        <label class="chk" style="margin-top:6px"><input type="checkbox" id="cpMarca" ${st.marcar?'checked':''} ${st.data?'':'disabled'}><span>Marcar a campanha no calendário de Acontecimentos</span></label>`;
+        ${st.data?`<label class="chk" style="margin-top:6px"><input type="checkbox" id="cpMarca" ${st.marcar?'checked':''}><span>Marcar no calendário de Acontecimentos</span></label>`:''}`;
       f.innerHTML=`<button class="btn sec" data-volta>${I('arrowleft',15)}Voltar</button><button class="btn" data-criar ${n?'':'disabled'}>${n===1?'Incluir 1 tema':`Incluir ${n} temas`}</button>`;
       const achar=id=>st.itens.find(t=>t.id===id);
       $('#cpData',b).onchange=e=>{st.data=e.target.value;pintar()};
+      {const sd=$('#cpSemData',b);if(sd)sd.onclick=ev=>{ev.preventDefault();st.data='';pintar()}}
       $('#cpDest',b).onchange=e=>{st.destino=e.target.value;st.itens.forEach(t=>{if(t.orig!=='hist')t.dest=st.destino});pintar()};
-      $('#cpMarca',b).onchange=e=>{st.marcar=e.target.checked};
+      {const cm=$('#cpMarca',b);if(cm)cm.onchange=e=>{st.marcar=e.target.checked}}
       $$('[data-ci]',b).forEach(r=>{
         const t=achar(r.dataset.ci);
         $('[data-cck]',r).onchange=e=>{t.on=e.target.checked;pintar()};
@@ -6616,9 +6642,10 @@ function abrirCampanha(){
       const add=()=>{
         const txt=novo.value.trim();if(!txt){novo.focus();return}
         const t={id:nid(),t:txt,quando:'dia',dias:0,fmt:''};
-        const k=campBancoChave(st.fase,st.obj),cb={...(S.board.campBanco||{})};
+        if(mk){putMarco(st.marco,{...mk,temas:[...(mk.temas||[]),{id:t.id,t:t.t,quando:'dia',dias:0}]})}
+        else{const k=campBancoChave(st.fase,st.obj),cb={...(S.board.campBanco||{})};
         cb[k]=[...(cb[k]||[]),t];
-        saveBoard({...S.board,campBanco:cb});
+        saveBoard({...S.board,campBanco:cb});}
         const i=st.itens.findIndex(x=>x.orig==='hist');
         st.itens.splice(i<0?st.itens.length:i,0,{...t,orig:'salvo',on:true,dest:st.destino});
         pintar();setTimeout(()=>{const x=$('#cpNovo',ui.el);if(x)x.focus()},0);
@@ -6630,13 +6657,24 @@ function abrirCampanha(){
     const no=$('[data-no]',f);if(no)no.onclick=ui.fechar;
     const vt=$('[data-volta]',f);if(vt)vt.onclick=()=>{st.passo--;pintar()};
   };
-  ui=abrirFolha({titulo:'Nova campanha',corpo:'',rodape:'<span></span>',ligar:el=>el.classList.add('cp-sheet')});
+  const mk=opt&&opt.marco&&acharMarco(opt.marco);
+  if(opt&&opt.fase){
+    st.fase=opt.fase;st.passo=opt.obj?3:2;
+    if(opt.obj){st.obj=opt.obj;st.destino=destPadrao();
+      st.itens=[...campSugestoes(st.fase,st.obj).map(t=>({...t,on:true,dest:st.destino})),...campHistorico(st.fase,st.obj).map(t=>({...t,on:false,dest:'__ideia'}))];}
+  }
+  if(mk){
+    st.marco=opt.marco;st.passo=3;st.destino=destPadrao();
+    st.itens=(mk.temas||[]).map(t=>({id:t.id,t:t.t,quando:t.quando||'dia',dias:+t.dias||0,fmt:t.fmt||'',obs:t.obs||'',orig:'marco',on:true,dest:st.destino}));
+  }
+  ui=abrirFolha({titulo:mk?esc(mk.nome):'Nova campanha',corpo:'',rodape:'<span></span>',ligar:el=>el.classList.add('cp-sheet')});
   pintar();
 }
 async function campCriar(st){
-  const fase=CAMP_FASES.find(x=>x.id===st.fase),obj=CAMP_OBJ[st.obj];
-  const nomeCamp=`${fase.nome} · ${obj.nome}`;
-  const perfil=perfilDoBanco('oab')||S.filters.perfis[0]||null;
+  const mk=st.marco&&acharMarco(st.marco);
+  const fase=CAMP_FASES.find(x=>x.id===st.fase),obj=mk?{nome:mk.nome,data:'Marco'}:CAMP_OBJ[st.obj];
+  const nomeCamp=mk?mk.nome:`${fase.nome} · ${obj.nome}`;
+  const perfil=(mk&&mk.perfil)||perfilDoBanco('oab')||S.filters.perfis[0]||null;
   /* tag da campanha, para filtrar no kanban */
   let tags=[...(S.board.tags||[])],tag=tags.find(t=>norm(t.name)===norm('Campanha '+nomeCamp));
   if(!tag){tag={id:nid(),name:'Campanha '+nomeCamp,color:st.fase==='noc'?'#c20ab5':'#5a009f'};tags.push(tag);await saveBoard({...S.board,tags})}
@@ -6651,7 +6689,7 @@ async function campCriar(st){
       const fm=campFormatoId(t.fmt);
       await putPost(nid(),{title:t.t,brief:t.obs||'',col:t.dest,cat:null,tags:[tag.id],people:[],perfil,plats:[],forms:fm?[fm]:[],
         date,time:'',channel:'',link:'',cover:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',
-        campanha:{id:cid,fase:st.fase,obj:st.obj,data:st.data||''},createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
+        campanha:{id:cid,fase:st.fase,obj:st.obj,data:st.data||''},marco:st.marco||null,createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
       np++;
     }
   }
