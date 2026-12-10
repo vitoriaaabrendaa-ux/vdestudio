@@ -1391,9 +1391,11 @@ select.sel{height:40px;padding:0 12px}
 .cp-opt:hover{border-color:var(--vde);background:var(--accent-soft)}
 .cp-opt[aria-pressed="true"]{border-color:var(--vde);background:var(--accent-soft)}
 .cp-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cp-top>.cp-dt{grid-column:1/-1}
 .cp-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
 .cp-sec .fclear{text-transform:none;letter-spacing:0;font-size:12px}
 .cp-l{display:flex;flex-direction:column;gap:6px}
+.cp-sels{display:flex;flex-direction:column;gap:5px}
 .cp-i{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--surface-2);border:1px solid transparent}
 .cp-i.on{background:var(--surface);border-color:var(--line)}
 .cp-ck input{width:18px;height:18px;accent-color:var(--vde);cursor:pointer}
@@ -1430,6 +1432,47 @@ select.sel{height:40px;padding:0 12px}
   .pngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .kpis{grid-template-columns:repeat(4,1fr)}
 }
+.who-stack{background:none;border:0;padding:0;cursor:pointer}
+.who-stack img{width:24px;height:24px}
+.qresp{margin-left:auto;width:24px;height:24px;border-radius:50%;border:1.5px dashed var(--line);color:var(--text-3);display:grid;place-items:center;opacity:.7}
+.card:hover .qresp{opacity:1}
+.qresp:hover{border-color:var(--vde);color:var(--vde);background:var(--accent-soft)}
+.pn-abas{display:inline-flex;margin-bottom:14px}
+.eq-mes{display:flex;align-items:center;gap:10px}
+.eq-mes b{font-size:16px;min-width:150px;text-align:center}
+.eq-mes b::first-letter{text-transform:uppercase}
+.eqcmp{display:flex;flex-direction:column;gap:9px}
+.eqcmp-r{display:grid;grid-template-columns:160px minmax(0,1fr) 54px;align-items:center;gap:10px;font-size:13px}
+.eqcmp-n{display:flex;align-items:center;gap:8px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqcmp-n img,.eqcard-h img{width:24px;height:24px;border-radius:50%}
+.eqcmp-b{display:flex;height:16px;border-radius:999px;overflow:hidden;min-width:6px;gap:2px}
+.eqcmp-b i,.eqleg i{display:block;height:100%}
+.ok{background:#16a34a}.and{background:var(--vde)}.atr{background:#e11d48}
+.eqcmp-r .tn{text-align:right;font-size:12.5px;color:var(--text-2)}
+.eqleg{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--text-2)}
+.eqleg span{display:flex;align-items:center;gap:6px}
+.eqleg i{width:10px;height:10px;border-radius:50%}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.eqcard{display:flex;flex-direction:column;gap:12px}
+.eqcard-h{display:flex;align-items:center;gap:10px}
+.eqcard-h img{width:40px;height:40px}
+.eqcard-h>div{display:flex;flex-direction:column;flex:1;min-width:0}
+.eqcard-h b{font-size:15px}
+.eq-ph{width:40px;height:40px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;color:var(--text-3);font-weight:700}
+.eq-pct{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-2)}
+.eq-pct.bom{background:#dcfce7;color:#166534}
+.eqk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.eqk>div{background:var(--surface-2);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column}
+.eqk b{font-size:19px;font-weight:700}
+.eqk span{font-size:11px;color:var(--text-2)}
+.eqk .atr{background:#fff1f2}.eqk .atr b{color:#be123c}
+.eq-atr{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.eq-atr li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.eq-atr button{text-align:left;color:var(--text);font-weight:500}
+.eq-atr button:hover{color:var(--vde)}
+.kpi-atr b{color:#be123c!important}
+.pncol.hoje i{background:var(--mag)}
+@media print{.pn-abas,.eq-mes button,.fclear{display:none!important}.eqgrid{grid-template-columns:1fr 1fr}.eqcard{break-inside:avoid}}
 .ciclos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .ciclo{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ciclo-h{display:flex;flex-direction:column}
@@ -2215,7 +2258,7 @@ function cardHTML(p,compact){
         ${p.date?`<span class="when ${atras?'late':vence?'soon':''}">${I('clock',12)} ${fmtCurto(p.date)}${p.time?' · '+esc(p.time):''}${atras?' · atrasado':p.date===HOJE&&vence?' · hoje':vence?' · amanhã':''}</span>`:''}
         ${total?`<span class="when">${I('checksq',12)} ${feitos}/${total}</span>`:''}
         ${temStats(p.stats)?`<span class="when">♥ ${fmtNum(p.stats.likes)}${Number(p.stats.comments)?' · 💬 '+fmtNum(p.stats.comments):''}</span>`:''}
-        ${gente?`<span class="who-stack">${gente}</span>`:''}
+        ${gente?`<button class="who-stack" data-qresp="${p.id}" title="Trocar responsável">${gente}</button>`:S.canWrite?`<button class="qresp" data-qresp="${p.id}" title="Definir responsável" aria-label="Definir responsável">${I('user',13)}</button>`:''}
       </div>
     </div>
   </article>`;
@@ -2628,6 +2671,8 @@ function contarPor(arr,fn){const m=new Map();arr.forEach(r=>{const k=fn(r);if(k!
 function fmtDec(n,c=1){return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c})}
 function viewPainel(root){
   const st=S.painel;
+  if(st.aba==='equipe')return viewPainelEquipe(root);
+  if(st.aba==='geral')return viewPainelGeral(root);
   const{de,ate,linhas}=linhasPainel();
   const semanas=[];{let w=semanaDe(de);const fim=semanaDe(ate);while(w<=fim){semanas.push(w);w=isoOf(new Date(dOf(w).getTime()+7*864e5+3600e3)).slice(0,10);w=semanaDe(w)}}
   const nSem=Math.max(1,(dOf(ate)-dOf(de))/864e5/7+1/7);
@@ -2651,7 +2696,7 @@ function viewPainel(root){
   const diasDesde=iso=>iso?Math.round((dOf(HOJE)-dOf(iso))/864e5):null;
   const freqTxt=c=>{const s=c/nSem;return s>=1?fmtDec(s)+' por semana':c?('1 a cada '+fmtDec(1/s,0)+' semanas').replace('1 a cada 1 semanas','1 por semana'):'—'};
   const fontes=st.fonte==='tudo'?'OAB, Concursos e Kanban':st.fonte==='oab'?'Histórico OAB':st.fonte==='con'?'Histórico Concursos':'Kanban do VDE Studio';
-  root.innerHTML=`
+  root.innerHTML=`${pnAbas()}
     <div class="pnfil">
       <div><span class="qlab">Fonte</span>${segs('fonte',[['tudo','Tudo'],['oab','OAB'],['con','Concursos'],['kanban','Kanban']])}</div>
       <div><span class="qlab">Período</span>${segs('dias',[[30,'30 dias'],[90,'90 dias'],[180,'6 meses'],[365,'12 meses'],[0,'Tudo']])}</div>
@@ -2683,6 +2728,7 @@ function viewPainel(root){
       <div class="panel"><h3>Conteúdos por semana</h3><p class="hint">Média de ${fmtDec(total/nSem)} por semana.</p>${colunas}</div>
       <div class="panel"><h3>Dias da semana</h3><p class="hint">Em que dia os conteúdos saem.</p>${barras(dows,total,'','do total','pndow')}</div>
     </div>`}`;
+  ligarPnAbas(root);
   {const bp=$('#pnPdf',root);if(bp)bp.onclick=()=>{const t0=document.title;document.title=`Relatorio de producao VDE ${de} a ${ate}`;document.body.classList.add('imprimindo');setTimeout(()=>{window.print();document.title=t0;document.body.classList.remove('imprimindo')},60)}}
   {const bc=$('#pnCsv',root);if(bc)bc.onclick=()=>{
     const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -3400,7 +3446,9 @@ function abrirPost(id,base,rascunho){
     ${dataHora()}
     ${chkPlat()}
     ${chkForm()}
-    ${pickTags()}`
+    ${selResp()}
+    ${pickTags()}
+    ${anexosHTML(p,ro)}`
   :`
     ${segs()}
     ${p.cover?(()=>{const c=coverStyle(p.cover);return `<div class="cover-prev ${c?c.cls:''}" style="${c?c.style:''}"></div>`})():''}
@@ -6842,6 +6890,7 @@ function abrirCampanha(opt){
   const st={passo:1,fase:null,obj:null,data:'',destino:null,itens:[],marcar:true,extras:[],marco:null};
   const destinos=()=>[['__ideia','Banco de ideias'],...S.board.columns.map(c=>[c.id,c.name])];
   const destPadrao=()=>{const c=S.board.columns.find(c=>/produ/i.test(c.name))||S.board.columns.find(c=>/ideia|briefing/i.test(c.name))||S.board.columns[0];return c?c.id:'__ideia'};
+  const optResp=sel=>`<option value="">Sem responsável</option>`+(S.equipe||[]).map(u=>`<option value="${esc(u.id)}" ${sel===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
   const optDest=sel=>destinos().map(([v,n])=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(n)}</option>`).join('');
   const passos=()=>st.marco?'':`<div class="cp-steps">${['Fase','Objetivo','Temas'].map((n,i)=>`<span class="${st.passo===i+1?'on':st.passo>i+1?'ok':''}"><i>${st.passo>i+1?I('check',12):i+1}</i>${n}</span>`).join('')}</div>`;
   let ui;
@@ -6873,12 +6922,14 @@ function abrirCampanha(opt){
           <label class="cp-ck"><input type="checkbox" ${t.on?'checked':''} data-cck aria-label="Incluir ${esc(t.t)}"></label>
           <div class="cp-it"><b>${esc(t.t)}</b>
             <span class="rsub">${t.orig==='hist'?`${t.vezes>1?'Postamos '+t.vezes+' vezes · última':'Postado'} em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
-          <select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
+          <div class="cp-sels"><select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
+          <select class="sel cp-d" data-cresp aria-label="Responsável">${optResp(t.resp||'')}</select></div>
         </div>`};
       const sug=st.itens.filter(t=>t.orig!=='hist'),hist=st.itens.filter(t=>t.orig==='hist'),n=st.itens.filter(t=>t.on).length;
       b.innerHTML=passos()+`<p class="cp-q">${mk?'Temas do marco':esc(fase.nome)+' · '+esc(obj.nome)}</p>
         <div class="cp-top">
           <div><label class="f" for="cpDest">Mandar tudo para</label><select class="sel" id="cpDest">${optDest(st.destino)}</select></div>
+          <div><label class="f" for="cpResp">Responsável de todos</label><select class="sel" id="cpResp">${optResp(st.resp||'')}</select></div>
           <details class="cp-dt" ${st.data?'open':''}><summary>${I('calendar',14)}${st.data?'Data: '+fmtCurto(st.data):'Definir uma data (opcional)'}</summary>
             <input class="inp" type="date" id="cpData" value="${esc(st.data)}" aria-label="${esc(obj.data)}">
             ${st.data?'<button class="fclear" id="cpSemData">Tirar a data</button>':''}</details>
@@ -6893,12 +6944,14 @@ function abrirCampanha(opt){
       const achar=id=>st.itens.find(t=>t.id===id);
       $('#cpData',b).onchange=e=>{st.data=e.target.value;pintar()};
       {const sd=$('#cpSemData',b);if(sd)sd.onclick=ev=>{ev.preventDefault();st.data='';pintar()}}
+      $('#cpResp',b).onchange=e=>{st.resp=e.target.value;st.itens.forEach(t=>t.resp=st.resp);pintar()};
       $('#cpDest',b).onchange=e=>{st.destino=e.target.value;st.itens.forEach(t=>{if(t.orig!=='hist')t.dest=st.destino});pintar()};
       {const cm=$('#cpMarca',b);if(cm)cm.onchange=e=>{st.marcar=e.target.checked}}
       $$('[data-ci]',b).forEach(r=>{
         const t=achar(r.dataset.ci);
         $('[data-cck]',r).onchange=e=>{t.on=e.target.checked;pintar()};
         $('[data-cdest]',r).onchange=e=>{t.dest=e.target.value};
+        $('[data-cresp]',r).onchange=e=>{t.resp=e.target.value};
         $('.cp-it',r).onclick=()=>{t.on=!t.on;pintar()};
       });
       $$('[data-todos]',b).forEach(x=>x.onclick=()=>{
@@ -6954,7 +7007,7 @@ async function campCriar(st){
       ni++;
     }else{
       const fm=campFormatoId(t.fmt);
-      await putPost(nid(),{title:t.t,brief:t.obs||'',col:t.dest,cat:null,tags:[tag.id],people:[],perfil,plats:[],forms:fm?[fm]:[],
+      await putPost(nid(),{title:t.t,brief:t.obs||'',col:t.dest,cat:null,tags:[tag.id],people:t.resp?[t.resp]:[],perfil,plats:[],forms:fm?[fm]:[],
         date,time:'',channel:'',link:'',cover:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',
         campanha:{id:cid,fase:st.fase,obj:st.obj,data:st.data||''},marco:st.marco||null,createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
       np++;
@@ -6969,6 +7022,190 @@ async function campCriar(st){
   aviso([np?`${np} ${np===1?'post criado':'posts criados'} no kanban`:'',ni?`${ni} ${ni===1?'ideia guardada':'ideias guardadas'}`:''].filter(Boolean).join(' e ')+'.');
 }
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-campanha]'))abrirCampanha()});
+
+/* =========================================================
+   Equipe: membros com cor (avatar = iniciais no fundo da cor),
+   responsável rápido no card, painel por pessoa e visão geral
+   ========================================================= */
+const EQUIPE_BASE=[
+  {id:'eq-tais',name:'Tais',papel:'Designer',color:'#c20ab5'},
+  {id:'eq-livia',name:'Lívia',papel:'',color:'#f59e0b'},
+  {id:'eq-anaclara',name:'Ana Clara',papel:'',color:'#2563eb'}
+];
+function garantirEquipe(){
+  if(!S.canWrite||store('eqSeed')==='1')return;
+  const eq=[...(S.board.equipe||[])],tem=n=>eq.some(p=>norm(p.name)===norm(n));
+  const novos=EQUIPE_BASE.filter(p=>!tem(p.name));
+  store('eqSeed','1');
+  if(!novos.length)return;
+  saveBoard({...S.board,equipe:[...eq,...novos]}).then(()=>{try{sincEquipe()}catch(e){}});
+}
+function abrirRespRapido(pid){
+  const p=S.posts.get(pid);if(!p)return;
+  if(!S.canWrite)return;
+  const eq=S.equipe||[];
+  let sel=new Set(p.people||[]);
+  abrirFolha({titulo:'Responsáveis',narrow:true,
+    corpo:`<p class="rsub" style="margin:0">${esc(p.title||'Sem título')}</p>
+      ${eq.length?`<div class="quem-lista">${eq.map(u=>`<button class="quem-i" data-rq="${esc(u.id)}" aria-pressed="${sel.has(u.id)}"><img src="${esc(u.avatarUrl)}" alt="">${esc(u.name)}${(S.board.equipe||[]).find(x=>x.id===u.id&&x.papel)?`<span class="rsub" style="margin-left:auto">${esc(S.board.equipe.find(x=>x.id===u.id).papel)}</span>`:''}</button>`).join('')}</div>`
+        :`<p class="rsub">Cadastre a equipe em Estrutura.</p>`}`,
+    rodape:`<button class="btn" data-ok>Salvar</button><button class="btn sec" data-no>Cancelar</button>`,
+    ligar:(el,fechar)=>{
+      $$('[data-rq]',el).forEach(b=>b.onclick=()=>{const id=b.dataset.rq;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id))});
+      $('[data-no]',el).onclick=fechar;
+      $('[data-ok]',el).onclick=()=>{patchPost(pid,{people:[...sel]});fechar();aviso(sel.size?'Responsável atualizado.':'Post sem responsável.')};
+    }});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-qresp]');if(!b)return;
+  e.stopPropagation();e.preventDefault();abrirRespRapido(b.dataset.qresp);
+},true);
+
+/* ---------- painel: abas ---------- */
+function pnAbas(){
+  const a=S.painel.aba||'producao';
+  return `<div class="pn-abas segs" role="tablist">${[['producao','Produção'],['equipe','Equipe'],['geral','Visão geral']].map(([k,t])=>`<button data-pnaba="${k}" aria-pressed="${a===k}">${t}</button>`).join('')}</div>`;
+}
+function ligarPnAbas(root){
+  $$('[data-pnaba]',root).forEach(b=>b.onclick=()=>{S.painel.aba=b.dataset.pnaba;store('painel',JSON.stringify(S.painel));render()});
+}
+function pnBarras(lista,opt={}){
+  const mx=Math.max(1,...lista.map(x=>x[1])),tot=opt.tot||lista.reduce((s,x)=>s+x[1],0);
+  if(!lista.length)return `<p class="rsub">${opt.vazio||'Nada por aqui ainda.'}</p>`;
+  return `<div class="pnbars">${lista.map(([n,c,cor,id])=>`<div class="pnbar"${id?` data-pnp="${esc(id)}" style="cursor:pointer"`:''} data-tip="${esc(n)}: ${fmtInt(c)}${tot?` (${fmtDec(c/tot*100,0)}%)`:''}">
+    <span class="pnb-n">${esc(n)}</span><span class="pnb-t"><i style="width:${c?Math.max(1.5,c/mx*100):0}%;${cor?'background:'+esc(cor):''}"></i></span>
+    <span class="tn" style="text-align:right">${fmtInt(c)}${tot?` <small class="rsub">${fmtDec(c/tot*100,0)}%</small>`:''}</span></div>`).join('')}</div>`;
+}
+function pnImprimir(nome){
+  const t0=document.title;document.title=nome;document.body.classList.add('imprimindo');
+  setTimeout(()=>{window.print();document.title=t0;document.body.classList.remove('imprimindo')},60);
+}
+function pnCSV(linhas,nome){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const blob=new Blob(['﻿'+linhas.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+const MESES_L=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function mesTxt(ym){const[y,m]=ym.split('-');return MESES_L[+m-1]+' de '+y}
+function mesSoma(ym,n){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function feitoPost(p){return colFeita(p.col)||!!p.url}
+
+/* ---------- painel por pessoa (fechamento do mês) ---------- */
+function viewPainelEquipe(root){
+  const st=S.painel;st.mes=st.mes||HOJE.slice(0,7);
+  const ym=st.mes;
+  const itens=[...S.posts.entries()].map(([id,p])=>({id,...p})).filter(p=>!p.archived&&((p.date||'').slice(0,7)===ym||(!p.date&&String(p.createdAt||'').slice(0,7)===ym)));
+  const eq=[...(S.equipe||[])];
+  const grupo=(id)=>itens.filter(p=>id?(p.people||[]).includes(id):!(p.people||[]).length);
+  const stats=ps=>{const ent=ps.filter(feitoPost),atr=ps.filter(p=>!feitoPost(p)&&p.date&&p.date<HOJE);
+    return{tot:ps.length,ent:ent.length,atr:atr.length,and:ps.length-ent.length-atr.length,posts:ps.filter(p=>!ehDemanda(p)).length,dem:ps.filter(ehDemanda).length,lAtr:atr}};
+  const pessoas=[...eq.map(u=>({u,ps:grupo(u.id)})),{u:{id:'',name:'Sem responsável',color:'#848198',avatarUrl:''},ps:grupo('')}].map(x=>({...x,s:stats(x.ps)}));
+  const papel=id=>((S.board.equipe||[]).find(x=>x.id===id)||{}).papel||'';
+  const geral=stats(itens);
+  const comparar=`<div class="eqcmp">${pessoas.filter(x=>x.s.tot).map(({u,s})=>{const mx=Math.max(1,...pessoas.map(x=>x.s.tot));
+    return `<div class="eqcmp-r"><span class="eqcmp-n">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}" alt="">`:''}${esc(u.name)}</span>
+      <span class="eqcmp-b" style="width:${s.tot/mx*100}%">${s.ent?`<i class="ok" style="flex:${s.ent}" title="Entregues: ${s.ent}"></i>`:''}${s.and?`<i class="and" style="flex:${s.and}" title="Em andamento: ${s.and}"></i>`:''}${s.atr?`<i class="atr" style="flex:${s.atr}" title="Atrasados: ${s.atr}"></i>`:''}</span>
+      <span class="tn">${s.ent}/${s.tot}</span></div>`}).join('')||'<p class="rsub">Nada com data nesse mês.</p>'}</div>
+    <div class="eqleg"><span><i class="ok"></i>Entregues</span><span><i class="and"></i>Em andamento</span><span><i class="atr"></i>Atrasados</span></div>`;
+  const cartao=({u,ps,s})=>{
+    const fm=contarPor(ps.filter(p=>!ehDemanda(p)),p=>{const f=nomes(p.forms,acharForm)[0];return f?f.name:'Sem formato'});
+    const col=contarPor(ps,p=>{const c=acharCol(p.col);return c?c.name:'Sem coluna'});
+    return `<div class="panel eqcard">
+      <div class="eqcard-h">${u.avatarUrl?`<img src="${esc(u.avatarUrl)}" alt="">`:`<span class="eq-ph">?</span>`}<div><b>${esc(u.name)}</b>${papel(u.id)?`<span class="rsub">${esc(papel(u.id))}</span>`:''}</div>
+        <span class="eq-pct ${s.tot&&s.ent/s.tot>=.8?'bom':''}">${s.tot?fmtDec(s.ent/s.tot*100,0)+'% entregue':'—'}</span></div>
+      <div class="eqk"><div><b>${s.tot}</b><span>no mês</span></div><div><b>${s.ent}</b><span>entregues</span></div><div><b>${s.and}</b><span>em andamento</span></div><div class="${s.atr?'atr':''}"><b>${s.atr}</b><span>atrasados</span></div></div>
+      <div class="rsub">${s.posts} ${s.posts===1?'post':'posts'} · ${s.dem} ${s.dem===1?'demanda':'demandas'}</div>
+      ${fm.length?`<div><span class="qlab">Formatos</span>${pnBarras(fm)}</div>`:''}
+      ${col.length?`<div><span class="qlab">Onde está cada coisa</span>${pnBarras(col)}</div>`:''}
+      ${s.lAtr.length?`<div><span class="qlab">Atrasados</span><ul class="eq-atr">${s.lAtr.slice(0,6).map(p=>`<li><button data-pnp="${p.id}">${esc(p.title||'Sem título')}</button><span class="rsub">${fmtCurto(p.date)}</span></li>`).join('')}${s.lAtr.length>6?`<li class="rsub">e mais ${s.lAtr.length-6}</li>`:''}</ul></div>`:''}
+    </div>`};
+  root.innerHTML=`${pnAbas()}
+    <div class="pnfil">
+      <div class="eq-mes"><button class="btn sec icon" data-mes="-1" aria-label="Mês anterior">${I('left',16)}</button><b>${mesTxt(ym)}</b><button class="btn sec icon" data-mes="1" aria-label="Próximo mês">${I('right',16)}</button>${ym!==HOJE.slice(0,7)?`<button class="fclear" data-mes="0">Mês atual</button>`:''}</div>
+      <div class="pn-exp"><button class="btn" id="eqPdf">${I('pdf',16)}Exportar PDF</button><button class="btn sec" id="eqCsv">${I('csv',16)}Planilha</button></div>
+    </div>
+    <div class="pn-print-h"><b>Fechamento do mês por pessoa · VDE Studio</b><span>${mesTxt(ym)} · gerado em ${fmtCurto(HOJE)} ${HOJE.slice(0,4)}</span></div>
+    <div class="kpis">
+      <div class="kpi"><b>${geral.tot}</b><span>posts e demandas no mês</span></div>
+      <div class="kpi"><b>${geral.ent}</b><span>entregues</span></div>
+      <div class="kpi"><b>${geral.and}</b><span>em andamento</span></div>
+      <div class="kpi"><b>${geral.atr}</b><span>atrasados</span></div>
+    </div>
+    <div class="panel"><h3>Comparativo da equipe</h3><p class="hint">Tudo que tem data no mês, por responsável. Um post com duas pessoas conta para as duas.</p>${comparar}</div>
+    <div class="eqgrid">${pessoas.filter(x=>x.u.id||x.s.tot).map(cartao).join('')}</div>`;
+  ligarPnAbas(root);
+  $$('[data-mes]',root).forEach(b=>b.onclick=()=>{const n=+b.dataset.mes;st.mes=n?mesSoma(ym,n):HOJE.slice(0,7);store('painel',JSON.stringify(st));render()});
+  $$('[data-pnp]',root).forEach(b=>b.onclick=()=>abrirPost(b.dataset.pnp));
+  $('#eqPdf',root).onclick=()=>pnImprimir(`Fechamento ${mesTxt(ym)} VDE Studio`);
+  $('#eqCsv',root).onclick=()=>{
+    const l=[['Fechamento',mesTxt(ym)],[],['Pessoa','Função','Total','Entregues','Em andamento','Atrasados','Posts','Demandas'],
+      ...pessoas.map(({u,s})=>[u.name,papel(u.id),s.tot,s.ent,s.and,s.atr,s.posts,s.dem]),[],
+      ['Data','Título','Tipo','Responsáveis','Coluna','Formato','Situação'],
+      ...itens.sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(p=>{const c=acharCol(p.col),f=nomes(p.forms,acharForm)[0];
+        return[p.date||'',p.title||'',ehDemanda(p)?'Demanda':'Post',(p.people||[]).map(nome).join(', ')||'Sem responsável',c?c.name:'',f?f.name:'',feitoPost(p)?'Entregue':p.date&&p.date<HOJE?'Atrasado':'Em andamento']})];
+    pnCSV(l,`fechamento-${ym}-vde-studio.csv`);
+  };
+}
+
+/* ---------- visão geral: gráficos de tudo que o app guarda ---------- */
+function viewPainelGeral(root){
+  const ps=[...S.posts.entries()].map(([id,p])=>({id,...p})).filter(p=>!p.archived);
+  const ativos=ps.filter(p=>!feitoPost(p)),atr=ativos.filter(p=>p.date&&p.date<HOJE);
+  const ideias=[...S.ideas.values()].filter(i=>!i.scheduledPostId);
+  const lim=somaDias(HOJE,30);
+  const evs=[...S.events.values()].filter(e=>e.date>=HOJE&&e.date<=lim);
+  const catEv=Object.fromEntries((typeof EV_CATS!=='undefined'?EV_CATS:[]).map(([k,n,c])=>[k,[n,c]]));
+  const porCol=S.board.columns.map(c=>[c.name,ps.filter(p=>p.col===c.id).length,c.color]);
+  const porResp=[...(S.equipe||[]).map(u=>[u.name,ativos.filter(p=>(p.people||[]).includes(u.id)).length,u.color]),['Sem responsável',ativos.filter(p=>!(p.people||[]).length).length,'#848198']].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  const porPerfil=contarPor(ps.filter(p=>!ehDemanda(p)),p=>{const x=acharPerfil(p.perfil);return x?x.name:'Sem perfil'});
+  const porFmt=contarPor(ps.filter(p=>!ehDemanda(p)),p=>{const f=nomes(p.forms,acharForm)[0];return f?f.name:'Sem formato'});
+  const porCat=contarPor(ps.filter(p=>!ehDemanda(p)),p=>{const c=acharCat(p.cat);return c?c.name:'Sem categoria'});
+  const porTag=contarPor(ps.flatMap(p=>(p.tags||[]).map(acharTag).filter(Boolean)),t=>t.name).slice(0,10);
+  const porEv=contarPor(evs,e=>(catEv[e.cat]||[e.cat||'Outro'])[0]);
+  const semanas=[];for(let i=-5;i<=6;i++)semanas.push(semanaDe(somaDias(HOJE,i*7)));
+  const porSem=semanas.map(w=>[w,ps.filter(p=>p.date&&semanaDe(p.date)===w).length]);
+  const mxS=Math.max(1,...porSem.map(x=>x[1]));
+  const sem=`<div class="pncols" style="--n:${semanas.length}">${porSem.map(([w,c])=>`<div class="pncol ${w===semanaDe(HOJE)?'hoje':''}" data-tip="Semana de ${fmtCurto(w)}: ${c}"><i style="height:${c?Math.max(3,c/mxS*100):0}%"></i></div>`).join('')}</div>
+    <div class="pncols-x"><span>${fmtCurto(semanas[0])}</span><span>esta semana</span><span>${fmtCurto(semanas[semanas.length-1])}</span></div>`;
+  const pub=ps.filter(p=>temStats(p.stats));
+  const soma=k=>pub.reduce((s,p)=>s+Number((p.stats||{})[k]||0),0);
+  const marcosF=(typeof temasFaltandoAgora==='function')?temasFaltandoAgora().length:0;
+  const camps=new Set(ps.map(p=>p.campanha&&p.campanha.id).filter(Boolean)).size;
+  root.innerHTML=`${pnAbas()}
+    <div class="pnfil"><p class="rsub" style="margin:0;flex:1">Tudo que o VDE Studio guarda hoje, em um lugar só.</p>
+      <div class="pn-exp"><button class="btn" id="gePdf">${I('pdf',16)}Exportar PDF</button></div></div>
+    <div class="pn-print-h"><b>Visão geral · VDE Studio</b><span>Gerado em ${fmtCurto(HOJE)} ${HOJE.slice(0,4)}</span></div>
+    <div class="kpis">
+      <div class="kpi"><b>${ativos.length}</b><span>em produção</span></div>
+      <div class="kpi ${atr.length?'kpi-atr':''}"><b>${atr.length}</b><span>atrasados</span></div>
+      <div class="kpi"><b>${ideias.length}</b><span>ideias no banco</span></div>
+      <div class="kpi"><b>${evs.length}</b><span>acontecimentos em 30 dias</span></div>
+      <div class="kpi"><b>${camps}</b><span>campanhas montadas</span></div>
+      <div class="kpi"><b>${(S.manychat||new Map()).size}</b><span>materiais ManyChat</span></div>
+    </div>
+    <div class="pngrid">
+      <div class="panel"><h3>Kanban por coluna</h3><p class="hint">Onde está cada post e demanda agora.</p>${pnBarras(porCol)}</div>
+      <div class="panel"><h3>Em produção por responsável</h3><p class="hint">O que ainda não foi entregue.</p>${pnBarras(porResp,{vazio:'Ninguém com trabalho em aberto.'})}</div>
+    </div>
+    <div class="panel"><h3>Posts por semana</h3><p class="hint">5 semanas pra trás e 6 pra frente, pela data do post.</p>${sem}</div>
+    <div class="pngrid">
+      <div class="panel"><h3>Formatos</h3>${pnBarras(porFmt)}</div>
+      <div class="panel"><h3>Categorias</h3>${pnBarras(porCat)}</div>
+    </div>
+    <div class="pngrid">
+      <div class="panel"><h3>Perfis</h3>${pnBarras(porPerfil)}</div>
+      <div class="panel"><h3>Tags mais usadas</h3>${pnBarras(porTag,{vazio:'Nenhuma tag nos posts.'})}</div>
+    </div>
+    <div class="pngrid">
+      <div class="panel"><h3>Acontecimentos nos próximos 30 dias</h3>${pnBarras(porEv.map(([n,c])=>[n,c,(Object.values(catEv).find(x=>x[0]===n)||[])[1]]),{vazio:'Nenhum acontecimento nos próximos 30 dias.'})}</div>
+      <div class="panel"><h3>Resultados</h3><p class="hint">${pub.length} ${pub.length===1?'post com números':'posts com números'} cadastrados.</p>
+        ${pnBarras([['Alcance',soma('reach')],['Visualizações',soma('views')],['Curtidas',soma('likes')],['Comentários',soma('comments')],['Salvamentos',soma('saves')],['Compartilhamentos',soma('shares')]].filter(x=>x[1]),{vazio:'Ainda sem números. Cadastre em Resultados.',tot:0})}
+        ${marcosF?`<p class="rsub" style="margin-top:10px">${marcosF} ${marcosF===1?'tema obrigatório de marco sem post':'temas obrigatórios de marcos sem post'} agora.</p>`:''}</div>
+    </div>`;
+  ligarPnAbas(root);
+  $('#gePdf',root).onclick=()=>pnImprimir(`Visao geral VDE Studio ${HOJE}`);
+}
 
 function tema(){
   const t=store('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
@@ -7118,6 +7355,7 @@ function escolherQuemSou(){
     db.collection('gravados').onSnapshot(s=>{S.gravados=new Map(s.docs.map(d=>[d.id,d.data()]));render()},erro);
   }
   S.ready=true;pintarQuem();render();
+  setTimeout(garantirEquipe,400);
   carregarMeta().then(()=>{if(S.view==='perf')render()});
 })();
 
