@@ -1396,6 +1396,8 @@ select.sel{height:40px;padding:0 12px}
 .cp-sec .fclear{text-transform:none;letter-spacing:0;font-size:12px}
 .cp-l{display:flex;flex-direction:column;gap:6px}
 .cp-sels{display:flex;flex-direction:column;gap:5px}
+.cp-kit{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:var(--accent-soft)}
+.cp-kit .pick button{background:var(--surface)}
 .cp-i{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--surface-2);border:1px solid transparent}
 .cp-i.on{background:var(--surface);border-color:var(--line)}
 .cp-ck input{width:18px;height:18px;accent-color:var(--vde);cursor:pointer}
@@ -2121,7 +2123,6 @@ const nomes=(ids,fn)=>(ids||[]).map(fn).filter(Boolean);
 /* ---------- chrome ---------- */
 const VIEWS=[
   {id:'kanban',ic:'kanban',t:'Kanban',sub:'Do briefing ao publicado',g:1},
-  {id:'ideas',ic:'idea',t:'Banco de ideias',sub:'Ideias soltas esperando virar post',g:1},
   {id:'refs',ic:'image',t:'Referências',sub:'Pins dos quadros Ideias VDE e VDE Concursos no Pinterest',g:1},
   {id:'dia',ic:'checksq',t:'Meu dia',sub:'O que você puxou do kanban para hoje',g:1},
   {id:'calendar',ic:'calendar',t:'Calendário',sub:'Quando cada peça vai ao ar',g:1},
@@ -2231,7 +2232,7 @@ function render(){
     v.className='view'+(S.view==='kanban'&&S.kmodo==='kanban'?' kanban':'');
     if(S.view==='kanban'){if(S.kmodo==='tabela')viewTabela(v);else if(S.kmodo==='lista')viewLista(v);else if(S.kmodo==='check')viewChecklist(v);else viewKanban(v)}
     else if(S.view==='dia')viewDia(v);
-    else if(S.view==='ideas')viewIdeias(v);
+    else if(S.view==='ideas'){S.view='kanban';viewKanban(v)}
     else if(S.view==='manychat')viewManychat(v);
     else if(S.view==='calendar')viewCalendario(v);
     else if(S.view==='roteiros')viewRoteiros(v);
@@ -2290,6 +2291,7 @@ function cardHTML(p,compact){
     </div>
   </article>`;
 }
+function colIdeias(){const c=S.board.columns.find(c=>/ideia/i.test(c.name))||S.board.columns[0];return c?c.id:null}
 function colFeita(cid){const c=S.board.columns.find(x=>x.id===cid);return !!(c&&/publicad|postad/i.test(c.name))}
 function coverStyle(c){
   if(!c)return null;
@@ -4291,16 +4293,15 @@ function abrirHist(id,rid){
     rodape:`${r.copy?`<button class="btn" data-a="copy">Copiar ${r.tem_copy?'copy':'descrição'}</button>`:''}
       ${r.copy&&S.sample?`<button class="btn sec" data-a="var">${I('sparkle',16)}Criar variação</button>`:''}
       <button class="btn sec" data-a="tit">Copiar título</button>
-      ${S.canWrite?`<button class="btn sec" data-a="ideia">Guardar como ideia</button><button class="btn sec" data-a="post">Criar post</button>`:''}`,
+      ${S.canWrite?`<button class="btn sec" data-a="ideia">Card em Ideias</button><button class="btn sec" data-a="post">Criar post</button>`:''}`,
     ligar:(el,fechar)=>{
       const on=(a,fn)=>{const x=$('[data-a="'+a+'"]',el);if(x)x.onclick=fn};
       on('copy',()=>copiar(r.copy,r.tem_copy?'Copy copiada.':'Descrição copiada.'));
       on('tit',()=>copiar(r.titulo,'Título copiado.'));
       on('var',()=>{fechar();abrirVariacao({titulo:r.titulo,texto:r.copy,publico:id,origem:{perfil:perfilDoBanco(id)}})});
       on('ideia',()=>{
-        putIdeia(nid(),{title:r.titulo,note:r.copy||'',ref:ref||r.url||'',tags:[],perfil:perfilDoBanco(id),
-          createdAt:new Date().toISOString(),createdBy:S.me.id||null,scheduledPostId:null,origem:'historico-'+id});
-        fechar();aviso('Ideia guardada no banco de ideias.');
+        ideiaParaCard({title:r.titulo,note:r.copy||'',ref:ref||r.url||'',perfil:perfilDoBanco(id),origem:'historico-'+id});
+        fechar();aviso('Card criado na coluna Ideias.');
       });
       on('post',()=>{
         fechar();
@@ -4324,7 +4325,6 @@ function outrosLugares(){
   const c=[];
   const add=(chave,view,rot,n)=>{if(chave!==aqui&&n>0)c.push(`<button class="qhit" data-go="${view}">${rot}<b>${fmtInt(n)}</b></button>`)};
   add('posts','bank','Banco de postagens',[...S.posts.values()].filter(p=>(S.filters.arq||!p.archived)&&bate(textoPost(p),t)).length);
-  add('ideas','ideas','Banco de ideias',[...S.ideas.values()].filter(i=>bate(textoIdeia(i),t)).length);
   add('events','events','Calendário da empresa',[...S.events.values()].filter(e=>bate(textoEvento(e),t)).length);
   ['oab','con'].forEach(id=>add(HIST[id].view,HIST[id].view,'Conteúdos '+HIST[id].curto,banco(id).itens.filter(r=>!r._ph&&bate(r._s,t)).length));
   return c.length?`<span class="qalso">Também em</span>`+c.join(''):'';
@@ -5212,7 +5212,7 @@ function abrirVariacao({titulo,texto,publico,origem}){
     rodape:`<button class="btn" data-gen>${I('sparkle',16)}Gerar variação</button>
       <button class="btn sec hidden" data-stop>Parar</button>
       <button class="btn sec hidden" data-copy>Copiar</button>
-      ${S.canWrite?`<button class="btn sec hidden" data-ideia>Guardar como ideia</button><button class="btn sec hidden" data-post>Criar post</button>`:''}`,
+      ${S.canWrite?`<button class="btn sec hidden" data-ideia>Card em Ideias</button><button class="btn sec hidden" data-post>Criar post</button>`:''}`,
     ligar:(el,fechar)=>{
       const out=$('#vout',el),note=$('#vnote',el);
       const mostra=(sel,on)=>{const b=$(sel,el);if(b)b.classList.toggle('hidden',!on)};
@@ -5258,9 +5258,8 @@ ${String(texto).slice(0,6000)}
       $('[data-copy]',el).onclick=()=>copiar(resultado,'Variação copiada.');
       const id=$('[data-ideia]',el);
       if(id)id.onclick=()=>{
-        putIdeia(nid(),{title:(titulo?titulo+' (variação)':'Variação de copy'),note:resultado,ref:'',tags:[],perfil:origem&&origem.perfil||null,
-          createdAt:new Date().toISOString(),createdBy:S.me.id||null,scheduledPostId:null,origem:'variacao'});
-        aviso('Variação guardada no banco de ideias.');
+        ideiaParaCard({title:(titulo?titulo+' (variação)':'Variação de copy'),note:resultado,ref:'',perfil:origem&&origem.perfil||null,origem:'variacao'});
+        aviso('Variação guardada na coluna Ideias.');
       };
       const po=$('[data-post]',el);
       if(po)po.onclick=()=>{
@@ -6609,9 +6608,22 @@ const CAMP_OBJ={
   repescagem:{nome:'Repescagem',sub:'Edital, Último Passo e turma',data:'Edital da repescagem'},
   programacao:{nome:'Programação',sub:'Como funciona e o que vai ter',data:'1º dia de aula'},
   durante:{nome:'Durante',sub:'Aula a aula, lembretes do dia',data:'1º dia de aula'},
-  encerramento:{nome:'Encerramento',sub:'Retrospectiva e o que acharam',data:'Último dia de aula'}
+  encerramento:{nome:'Encerramento',sub:'Retrospectiva e o que acharam',data:'Último dia de aula'},
+  antecipacao:{nome:'Antecipação',sub:'Teasers, manifesto e contagem',data:'Início da antecipação'},
+  vespera:{nome:'Véspera e prova',sub:'Revisão de véspera, portão e boa prova',data:'Dia da prova'},
+  embaixadoras:{nome:'Embaixadoras',sub:'Influenciadoras divulgando a Nocaute',data:'Início da divulgação'},
+  presencial:{nome:'Evento presencial',sub:'Nocaute presencial: ingressos, local e cobertura',data:'Dia do evento'}
 };
-const campObjsDe=f=>f==='noc'?['captura','programacao','durante','encerramento','venda']
+const NOC_MATERIAS={
+  '1':['Ética','Constitucional','Civil','Processo Civil','Penal','Processo Penal','Trabalho','Processo do Trabalho','Empresarial','Tributário','Administrativo','ECA e Consumidor','Ambiental','Direitos Humanos','Filosofia','Internacional','Previdenciário','Eleitoral e Financeiro'],
+  '2':['Penal','Civil','Trabalho','Tributário','Administrativo','Constitucional','Empresarial']
+};
+/* kit que roda em cada dia de live da Nocaute (o que o Trello mostra em ago/set 2026) */
+const NOC_KIT={
+  '1':[['8h · Lembrete de live: {m}','dia',0,'Estático'],['Bizus da live de {m}','dia',0,'Carrossel'],['Melhores momentos da live de {m}','depois',1,'Carrossel nativo'],['Tudo o que aconteceu na live de {m}','depois',1,'Carrossel'],['Bate-bola com o prof de {m}','dia',0,'Reels nativo'],['#QuestãoComentada de {m}','depois',1,'Carrossel'],['Tela única da programação: {m} (feed e story)','antes',1,'Story']],
+  '2':[['8h · Lembrete de live: {m}','dia',0,'Estático'],['Peças que podem cair em {m}','dia',0,'Carrossel'],['Bizus da live de {m}','dia',0,'Carrossel'],['Melhores momentos da live de {m}','depois',1,'Carrossel nativo'],['Bate-bola com o prof de {m}','dia',0,'Reels nativo'],['Tela única da programação: {m} (feed e story)','antes',1,'Story']]
+};
+const campObjsDe=f=>f==='noc'?['antecipacao','captura','embaixadoras','programacao','durante','vespera','encerramento','venda','presencial']
   :f==='2f'?['edital','inscricoes','captura','venda','preparacao','reta','prova','posprova','recursos','resultado','posresultado','repescagem']
   :['edital','inscricoes','captura','venda','preparacao','reta','prova','posprova','recursos','resultado','posresultado'];
 /* temas tirados do Trello (2.077 cards da OAB), do banco de conteúdos e do que já rodou.
@@ -6804,47 +6816,105 @@ const CAMP_BANCO={
     ['Motivacional: sua nova proteção de tela','depois',5,'Reels edição'],
     ['Início do cronograma da repescagem','depois',7,'Estático']
   ],
+  antecipacao_noc:[
+    ['Teaser: vem aí a Revisão Nocaute','antes',7,'Reels edição'],
+    ['Trailer Nocaute','antes',5,'Reels edição'],
+    ['Manifesto Nocaute: carta aberta ao oabeiro da reta final','antes',4,'Carrossel nativo'],
+    ['Post calendário do advento até a Nocaute','antes',3,'Carrossel'],
+    ['Vídeo de conversão com a Ana: por que fazer a Nocaute','antes',2,'Reels nativo'],
+    ['Infelizmente eu amo deixar pra revisar na última semana','antes',2,'Reels nativo'],
+    ['Nocaute: +48 mil aprovados (prova social)','antes',1,'Carrossel'],
+    ['Sequestro Nocaute (perfil tomado pela Nocaute)','dia',0,'Story']
+  ],
   captura_noc:[
-    ['Vem aí a Revisão Nocaute (teaser)','antes',3,'Reels edição'],
-    ['Inscrições abertas: Revisão Nocaute 100% gratuita','dia',0,'Carrossel'],
-    ['5 motivos pra se inscrever na Nocaute','depois',1,'Carrossel'],
-    ['Por que se inscrever o quanto antes','depois',2,'Reels edição'],
-    ['Não posso, tenho planos… os planos: Revisão Nocaute','depois',3,'Estático'],
-    ['Apresentando a Nocaute (trend de publi)','depois',4,'Reels edição'],
-    ['Tour pela plataforma Nocaute (ranking e competição)','depois',5,'Carrossel'],
-    ['Convocação pra Nocaute','depois',6,'Reels nativo']
+    ['Inicia captação: inscrições abertas da Revisão Nocaute 100% gratuita','dia',0,'Carrossel'],
+    ['Card único Nocaute (datas e o que tem)','dia',0,'Carrossel'],
+    ['Como funciona a Revisão Nocaute','depois',1,'Carrossel'],
+    ['5 motivos pra se inscrever na Nocaute','depois',2,'Carrossel'],
+    ['Por que se inscrever o quanto antes na Nocaute','depois',2,'Reels edição'],
+    ['Esse é o motivo pra você participar da Nocaute','depois',3,'Reels nativo'],
+    ['Se ainda te resta alguma dúvida sobre a Nocaute…','depois',4,'Carrossel nativo'],
+    ['Apresentando a Nocaute (trend de publi)','depois',5,'Reels nativo'],
+    ['Tour pela plataforma Nocaute: ranking, competição e prêmios','depois',6,'Carrossel'],
+    ['A Nocaute te aprova e ainda te dá prêmios','depois',7,'Carrossel'],
+    ['A Nocaute entrega +50 questões (simulado Nocaute)','depois',8,'Post estático'],
+    ['Escolha um emoji: Nocaute','depois',9,'Carrossel'],
+    ['Eu vou assistir a Nocaute porque falaram que é de outro nível','depois',10,'Reels nativo'],
+    ['Será que você sabe mais de Direito ou de X? (Nocaute)','depois',11,'Carrossel'],
+    ['Não posso, tenho planos… os planos: Revisão Nocaute','depois',12,'Estático'],
+    ['Convocação pra última Nocaute do ano','depois',13,'Reels nativo'],
+    ['Stories de captação Nocaute (ManyChat: comenta a palavrinha)','depois',1,'Story']
+  ],
+  embaixadoras_noc:[
+    ['Kit de divulgação das embaixadoras (copy, artes e link)','antes',2,'Story'],
+    ['Collab com embaixadora: por que eu vou fazer a Nocaute','dia',0,'Reels nativo'],
+    ['Embaixadoras reagindo à programação','depois',2,'Reels nativo'],
+    ['Repost dos stories das embaixadoras','depois',3,'Story'],
+    ['Desafio da semana das embaixadoras (Reels viral)','depois',4,'Reels'],
+    ['Ranking das embaixadoras que mais trouxeram inscritos','depois',7,'Story']
   ],
   programacao_noc:[
-    ['Programação oficial da Revisão Nocaute','antes',3,'Carrossel'],
-    ['Como funciona a Revisão Nocaute','antes',3,'Carrossel'],
-    ['Como se preparar pra Nocaute','antes',2,'Carrossel'],
-    ['Cronograma Nocaute','antes',2,'Carrossel'],
-    ['Telas únicas da programação de cada dia (feed e story)','antes',1,'Story'],
+    ['Programação oficial da Revisão Nocaute','antes',5,'Carrossel'],
+    ['Cronograma Nocaute (dia a dia)','antes',4,'Carrossel'],
+    ['Como se preparar pra Nocaute','antes',3,'Carrossel'],
+    ['Como organizar os estudos durante a Nocaute','antes',3,'Carrossel'],
+    ['Revisão Nocaute na plataforma: onde assistir','antes',2,'Carrossel nativo'],
+    ['Telas únicas da programação de cada dia (feed e story)','antes',2,'Story'],
+    ['Tabelas e materiais da Nocaute (ManyChat)','antes',2,'Reels nativo'],
     ['Um dia pré-Nocaute em fotos','antes',1,'Carrossel nativo'],
-    ['Despertador tocando… lembra que ainda não é hoje a Nocaute','antes',1,'Reels edição']
+    ['Despertador tocando… lembra que ainda não é hoje a Nocaute','antes',1,'Reels edição'],
+    ['Quer assistir a Revisão Nocaute comigo? (data comemorativa)','antes',1,'Reels nativo']
   ],
   durante_noc:[
     ['Revisão Nocaute: dia 01 (lembrete)','dia',0,'Story'],
-    ['Programação do dia (feed e story)','dia',0,'Story'],
-    ['Hoje tem Nocaute, revisão e questões','dia',0,'Reels nativo'],
-    ['Melhores momentos da aula de ontem','depois',1,'Reels'],
-    ['Material do dia no ManyChat','depois',1,'Reels nativo'],
-    ['Revisão Nocaute: dia 02 (lembrete)','depois',1,'Story'],
-    ['Revisão Nocaute: dia 03 (lembrete)','depois',2,'Story'],
-    ['Revisão de véspera (último dia)','depois',5,'Story']
+    ['Hoje tem Nocaute, revisão, questões e -1 passo pra vermelhinha','dia',0,'Reels nativo'],
+    ['Um dia, um meme da Nocaute','dia',0,'Carrossel nativo'],
+    ['Reagindo a comentários da live (com os profs)','depois',1,'Reels edição'],
+    ['Coisas que eu acho chique versão direito (com prof)','depois',2,'Reels nativo'],
+    ['Resumo das aulas dos últimos dias','depois',3,'Carrossel nativo'],
+    ['Você tem inimigos? Sim, a FGV (trend)','depois',3,'Reels nativo'],
+    ['Lições aprendidas na Nocaute','depois',4,'Carrossel nativo']
+  ],
+  vespera_noc:[
+    ['Programação: revisão de véspera (último dia)','antes',1,'Story'],
+    ['Chamada pra revisão de véspera (lembrete)','antes',1,'Estático'],
+    ['Uma matéria x uma aposta','antes',1,'Reels nativo'],
+    ['Checklist oficial pra prova da OAB','antes',1,'Estático'],
+    ['Manual do oabeiro pro dia da prova','antes',1,'Estático'],
+    ['Bem, amigos, acabou! (encerramento das lives)','antes',1,'Reels edição'],
+    ['POV: energia do portão de prova','dia',0,'Reels nativo'],
+    ['Boa prova! Vídeo com os professores','dia',0,'Reels nativo']
   ],
   encerramento_noc:[
     ['O que você achou da Revisão Nocaute?','dia',0,'Carrossel'],
     ['Retrospectiva da semana Nocaute','depois',1,'Reels edição'],
-    ['Melhores momentos da Nocaute','depois',1,'Reels'],
+    ['Compilado de melhores momentos da Nocaute','depois',1,'Carrossel nativo'],
+    ['Lições aprendidas na Nocaute','depois',2,'Carrossel nativo'],
     ['Camisas: Nocaute is my passion','depois',2,'Estático'],
-    ['Depoimentos de quem revisou com a Nocaute','depois',2,'Reels']
+    ['Depoimentos de quem revisou com a Nocaute','depois',3,'Reels'],
+    ['Motivacional reaproveitado da Nocaute','depois',20,'Reels']
   ],
   venda_noc:[
     ['Oferta exclusiva pra quem fez a Nocaute','dia',0,'Carrossel'],
-    ['Próxima turma: o que vem depois da revisão','depois',1,'Carrossel'],
-    ['Stories de venda: preço, turma e bônus','depois',1,'Story'],
-    ['Últimas horas da oferta','depois',3,'Story']
+    ['Passei, e agora? (2ª fase + cupom)','depois',1,'Carrossel'],
+    ['Por que escolher o VDE pra sua 2ª fase','depois',1,'Carrossel'],
+    ['Não esqueça da 2ª fase!','depois',2,'Post estático'],
+    ['Stories de venda: preço, turma e bônus','depois',2,'Story'],
+    ['Garantia de reversão','depois',3,'Carrossel'],
+    ['Últimas horas da oferta','depois',4,'Story']
+  ],
+  presencial_noc:[
+    ['Anúncio: Revisão Nocaute presencial','antes',60,'Reels edição'],
+    ['Ingressos abertos (lote e o que inclui)','antes',55,'Carrossel'],
+    ['O local: Hotel Oásis, na Beira Mar','antes',45,'Carrossel'],
+    ['Programação do evento presencial','antes',30,'Carrossel'],
+    ['Professores confirmados no presencial','antes',25,'Carrossel'],
+    ['Patrocinadores e parceiros do evento','antes',20,'Carrossel'],
+    ['Contagem regressiva pro presencial','antes',7,'Story'],
+    ['Bastidores da montagem','antes',1,'Story'],
+    ['Cobertura ao vivo do evento','dia',0,'Story'],
+    ['Melhores momentos do Nocaute presencial','depois',2,'Reels edição'],
+    ['Fotos oficiais do evento','depois',3,'Carrossel nativo']
   ]
 };
 /* como achar no histórico do Trello o que já postamos nesse momento */
@@ -6861,9 +6931,13 @@ const CAMP_HIST={
   resultado:{ciclo:/resultado/,quadro:/^Resultado$|Parabéns|Meme|Ansiedade/},
   posresultado:{ciclo:/resultado/,quadro:/Reprovação|Erros que reprovam|Parabéns|Depoimentos/},
   repescagem:{ciclo:/repescagem/},
-  programacao:{tit:/programa|cronograma|como funciona|como se preparar|pr[eé]-nocaute|despertador/},
-  durante:{tit:/dia 0|lembrete|hoje tem|dia \d/},
-  encerramento:{tit:/achou|retrospectiva|melhores|camisa/}
+  programacao:{tit:/programa|cronograma|como funciona|como se preparar|pr[eé]-nocaute|despertador|organizar|tabela|tela unica|plataforma/},
+  antecipacao:{tit:/trailer|teaser|carta aberta|sequestro|infelizmente|48 mil|advento|manifesto/},
+  vespera:{tit:/vespera|boa prova|portao|checklist|aposta|acabou/},
+  embaixadoras:{tit:/influ|embaixad|creator/},
+  presencial:{tit:/presencial|evento/},
+  durante:{tit:/dia 0|lembrete|hoje tem|dia \d|meme|bizu|melhores momentos|bate-bola|resumo das aulas|reagindo/},
+  encerramento:{tit:/achou|retrospectiva|melhores|camisa|licoes|depoimento/}
 };
 function campBancoChave(f,o){return f+'|'+o}
 function campSugestoes(f,o){
@@ -6886,7 +6960,7 @@ function campHistorico(f,o){
     if(f!=='noc'&&(o==='captura'||o==='venda')&&(x.produtos||[]).includes('Revisão Nocaute'))return;
     const cic=norm((x.ciclo||[]).join(' ')),tit=norm(x.titulo),qs=(x.quadros||[]).join('|');
     if(f==='noc'&&o==='venda'){if(!/Vendas|captação/.test(x.categoria))return}
-    else if(f==='noc'&&o==='captura'){if(!/capta|inscri|motivo|convoca|apresentando|tour|quanto antes|planos/.test(tit))return}
+    else if(f==='noc'&&o==='captura'){if(!/capta|inscri|motivo|convoca|apresentando|tour|quanto antes|planos|duvida|card unico|emoji|premio|questoes|outro nivel/.test(tit))return}
     else{
       if(r.ciclo&&!r.ciclo.test(cic))return;
       if(r.cat&&!r.cat.test(x.categoria||''))return;
@@ -6929,7 +7003,7 @@ function campFormatoId(nm){
 function abrirCampanha(opt){
   if(!S.canWrite){aviso('Você tem acesso de leitura neste board.');return}
   const st={passo:1,fase:null,obj:null,data:'',destino:null,itens:[],marcar:true,extras:[],marco:null};
-  const destinos=()=>[['__ideia','Banco de ideias'],...S.board.columns.map(c=>[c.id,c.name])];
+  const destinos=()=>S.board.columns.map(c=>[c.id,c.name]);
   const destPadrao=()=>{const c=S.board.columns.find(c=>/produ/i.test(c.name))||S.board.columns.find(c=>/ideia|briefing/i.test(c.name))||S.board.columns[0];return c?c.id:'__ideia'};
   const optResp=sel=>`<option value="">Sem responsável</option>`+(S.equipe||[]).map(u=>`<option value="${esc(u.id)}" ${sel===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
   const optDest=sel=>destinos().map(([v,n])=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(n)}</option>`).join('');
@@ -6951,7 +7025,7 @@ function abrirCampanha(opt){
         if(st.obj!==x.dataset.obj){
           st.obj=x.dataset.obj;st.destino=st.destino||destPadrao();
           const sug=campSugestoes(st.fase,st.obj),hist=campHistorico(st.fase,st.obj);
-          st.itens=[...sug.map(t=>({...t,on:true,dest:st.destino})),...hist.map(t=>({...t,on:false,dest:'__ideia'}))];
+          st.itens=[...sug.map(t=>({...t,on:true,dest:st.destino})),...hist.map(t=>({...t,on:false,dest:colIdeias()}))];
         }
         st.passo=3;pintar();
       });
@@ -6962,7 +7036,7 @@ function abrirCampanha(opt){
         return `<div class="cp-i ${t.on?'on':''}" data-ci="${esc(t.id)}">
           <label class="cp-ck"><input type="checkbox" ${t.on?'checked':''} data-cck aria-label="Incluir ${esc(t.t)}"></label>
           <div class="cp-it"><b>${esc(t.t)}</b>
-            <span class="rsub">${t.orig==='hist'?`${t.vezes>1?'Postamos '+t.vezes+' vezes · última':'Postado'} em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
+            <span class="rsub">${t.orig==='hist'?`${t.vezes>1?'Postamos '+t.vezes+' vezes · última':'Postado'} em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(t.diaLive&&!st.data?(t.rel==='antes'?'Véspera do dia '+t.diaLive:t.rel==='depois'?'Dia seguinte ao dia '+t.diaLive:'Dia '+t.diaLive+' de live'):campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
           <div class="cp-sels"><select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
           <select class="sel cp-d" data-cresp aria-label="Responsável">${optResp(t.resp||'')}</select></div>
         </div>`};
@@ -6975,6 +7049,10 @@ function abrirCampanha(opt){
             <input class="inp" type="date" id="cpData" value="${esc(st.data)}" aria-label="${esc(obj.data)}">
             ${st.data?'<button class="fclear" id="cpSemData">Tirar a data</button>':''}</details>
         </div>
+        ${st.fase==='noc'&&st.obj==='durante'?`<div class="cp-kit"><div class="cp-sec" style="margin:0"><span>Kit de cada dia de live</span>
+            <div class="segs">${[['1','1ª fase'],['2','2ª fase']].map(([k,n])=>`<button data-ked="${k}" aria-pressed="${(st.ed||'1')===k}">Nocaute ${n}</button>`).join('')}</div></div>
+          <p class="rsub" style="margin:0">Marque as matérias na ordem dos dias de live. Cada uma traz lembrete, bizus, melhores momentos, bate-bola e o resto do kit.</p>
+          <div class="pick">${NOC_MATERIAS[st.ed||'1'].map(m=>`<button data-kmat="${esc(m)}" aria-pressed="${(st.mats||[]).includes(m)}">${esc(m)}${(st.mats||[]).includes(m)?` · dia ${(st.mats||[]).indexOf(m)+1}`:''}</button>`).join('')}</div></div>`:''}
         <div class="cp-sec"><span>Temas que têm que ser falados</span><button class="fclear" data-todos="s">${sug.every(t=>t.on)?'Desmarcar todos':'Marcar todos'}</button></div>
         <div class="cp-l">${sug.map(linha).join('')}</div>
         <div class="cp-add"><input class="inp" id="cpNovo" placeholder="${mk?'Novo tema para este marco':'Novo tema para este banco'} e Enter"><button class="btn sec" id="cpAdd">${I('plus',15)}Incluir</button></div>
@@ -6995,6 +7073,16 @@ function abrirCampanha(opt){
         $('[data-cresp]',r).onchange=e=>{t.resp=e.target.value};
         $('.cp-it',r).onclick=()=>{t.on=!t.on;pintar()};
       });
+      const refazKit=()=>{
+        const ed=st.ed||'1',mats=st.mats||[];
+        const fora=st.itens.filter(t=>t.orig!=='kit'),i0=fora.findIndex(t=>t.orig==='hist');
+        const kit=mats.flatMap((m,ix)=>NOC_KIT[ed].map(([tt,q,d,fm],j)=>{const off=ix+(q==='depois'?d:q==='antes'?-d:0);
+          const velho=st.itens.find(x=>x.id==='k'+ed+m+j);
+          return{id:'k'+ed+m+j,t:tt.replace('{m}',m),quando:off<0?'antes':off>0?'depois':'dia',dias:Math.abs(off),fmt:fm,orig:'kit',diaLive:ix+1,rel:q,relD:d,on:velho?velho.on:true,dest:velho?velho.dest:st.destino,resp:velho?velho.resp:(st.resp||'')}}));
+        fora.splice(i0<0?fora.length:i0,0,...kit);st.itens=fora;pintar();
+      };
+      $$('[data-ked]',b).forEach(x=>x.onclick=()=>{st.ed=x.dataset.ked;st.mats=(st.mats||[]).filter(m=>NOC_MATERIAS[st.ed].includes(m));refazKit()});
+      $$('[data-kmat]',b).forEach(x=>x.onclick=()=>{const m=x.dataset.kmat,a=st.mats||(st.mats=[]);const i=a.indexOf(m);i<0?a.push(m):a.splice(i,1);refazKit()});
       $$('[data-todos]',b).forEach(x=>x.onclick=()=>{
         const g=st.itens.filter(t=>(t.orig==='hist')===(x.dataset.todos==='h')),v=!g.every(t=>t.on);
         g.forEach(t=>t.on=v);pintar();
@@ -7022,7 +7110,7 @@ function abrirCampanha(opt){
   if(opt&&opt.fase){
     st.fase=opt.fase;st.passo=opt.obj?3:2;
     if(opt.obj){st.obj=opt.obj;st.destino=destPadrao();
-      st.itens=[...campSugestoes(st.fase,st.obj).map(t=>({...t,on:true,dest:st.destino})),...campHistorico(st.fase,st.obj).map(t=>({...t,on:false,dest:'__ideia'}))];}
+      st.itens=[...campSugestoes(st.fase,st.obj).map(t=>({...t,on:true,dest:st.destino})),...campHistorico(st.fase,st.obj).map(t=>({...t,on:false,dest:colIdeias()}))];}
   }
   if(mk){
     st.marco=opt.marco;st.passo=3;st.destino=destPadrao();
@@ -7073,6 +7161,25 @@ const EQUIPE_BASE=[
   {id:'eq-livia',name:'Lívia',papel:'',color:'#f59e0b'},
   {id:'eq-anaclara',name:'Ana Clara',papel:'',color:'#2563eb'}
 ];
+function ideiaParaCard(i){
+  return putPost(nid(),{title:i.title||'Ideia',brief:[i.note,i.ref?'Referência: '+i.ref:''].filter(Boolean).join('\n\n'),col:colIdeias(),cat:null,tags:[...(i.tags||[])],people:[],perfil:i.perfil||null,plats:[],forms:[],
+    date:'',time:'',channel:'',link:/^https?:\/\//i.test(i.ref||'')?i.ref:'',cover:i.img?{type:'url',url:i.img}:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',origem:i.origem||'',
+    createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
+}
+async function migrarIdeias(){
+  if(!S.canWrite||store('ideiasMig')==='1')return;
+  const col=colIdeias();if(!col)return;
+  const abertas=[...S.ideas.entries()].filter(([,i])=>!i.scheduledPostId);
+  for(const [iid,i] of abertas){
+    const pid=nid();
+    await putPost(pid,{title:i.title||'Ideia',brief:[i.note,i.ref?'Referência: '+i.ref:''].filter(Boolean).join('\n\n'),col,cat:null,tags:[...(i.tags||[])],people:[],perfil:i.perfil||null,plats:[],forms:[],
+      date:'',time:'',channel:'',link:/^https?:\/\//i.test(i.ref||'')?i.ref:'',cover:i.img?{type:'url',url:i.img}:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',
+      createdAt:i.createdAt||new Date().toISOString(),createdBy:i.createdBy||null,_idea:iid},{quieto:true});
+    await putIdeia(iid,{...i,scheduledPostId:pid});
+  }
+  store('ideiasMig','1');
+  if(abertas.length)aviso(`${abertas.length} ${abertas.length===1?'ideia foi':'ideias foram'} pra coluna Ideias do kanban.`);
+}
 function garantirEquipe(){
   if(!S.canWrite||store('eqSeed')==='1')return;
   const eq=[...(S.board.equipe||[])],tem=n=>eq.some(p=>norm(p.name)===norm(n));
@@ -7283,7 +7390,7 @@ function viewRefs(root){
       ${usados.has(p.img)||usados.has(pinGrande(p))?`<span class="pin-ok">${I('check',12)}Em uso</span>`:''}
       <figcaption>
         ${S.canWrite?`<button class="btn" data-pcapa="${esc(p.k)}">${I('image',14)}Capa de post</button>
-        <button class="btn sec" data-pideia="${esc(p.k)}">${I('idea',14)}Virar ideia</button>`:''}
+        <button class="btn sec" data-pideia="${esc(p.k)}">${I('plus',14)}Card em Ideias</button>`:''}
         <a class="btn sec icon" href="${esc(pinLink(p))}" target="_blank" rel="noopener" aria-label="Abrir no Pinterest">${I('external',14)}</a>
       </figcaption></figure>`).join('')}</div>`;
   $$('[data-rq]',root).forEach(b=>b.onclick=()=>{st.q=b.dataset.rq;render()});
@@ -7295,6 +7402,12 @@ function viewRefs(root){
   $$('[data-pcapa]',root).forEach(b=>b.onclick=()=>escolherPostParaCapa(achar(b.dataset.pcapa)));
 }
 function abrirIdeiaComPin(id,p){
+  const q=(PIN_QUADROS.find(x=>x.id===p.q)||{}).nome||'Pinterest';
+  putPost(id,{title:'Referência '+q,brief:'Referência: '+pinLink(p),col:colIdeias(),cat:null,tags:[],people:[],perfil:p.q==='concursos'?(perfilDoBanco('con')||null):(perfilDoBanco('oab')||null),plats:[],forms:[],
+    date:'',time:'',channel:'',link:pinLink(p),cover:{type:'url',url:pinGrande(p)},checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',origem:'pinterest',
+    createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true}).then(()=>{aviso('Card criado na coluna Ideias.');abrirPost(id)});
+}
+function _velhoIdeiaComPin(id,p){
   putIdeia(id,{title:'Referência '+((PIN_QUADROS.find(q=>q.id===p.q)||{}).nome||'Pinterest'),note:'',ref:pinLink(p),img:pinGrande(p),tags:[],perfil:p.q==='concursos'?(perfilDoBanco('con')||null):(perfilDoBanco('oab')||null),
     createdAt:new Date().toISOString(),createdBy:S.me.id||null,scheduledPostId:null,origem:'pinterest'}).then(()=>{abrirIdeia(id)});
 }
@@ -7370,12 +7483,12 @@ function fecharMenuNovo(){const m=$('#newMenu');if(m)m.classList.add('hidden');c
 function abrirMenuNovo(){
   const m=$('#newMenu');
   if(!m.classList.contains('hidden')){fecharMenuNovo();return}
-  m.innerHTML=`<button role="menuitem" data-novo="ideia"><span class="nm-ic">${I('idea',18)}</span><span><b>Ideia</b><small>Guardar no banco de ideias</small></span></button>`+
+  m.innerHTML=`<button role="menuitem" data-novo="ideia"><span class="nm-ic">${I('idea',18)}</span><span><b>Ideia</b><small>Card na coluna Ideias do kanban</small></span></button>`+
     `<button role="menuitem" data-novo="roteiro"><span class="nm-ic">${I('script',18)}</span><span><b>Roteiro</b><small>Texto de vídeo</small></span></button>`+
     `<button role="menuitem" data-novo="conteudo"><span class="nm-ic">${I('plus',18)}</span><span><b>Post</b><small>Conteúdo que vai ao ar</small></span></button>`+
     `<button role="menuitem" data-novo="demanda"><span class="nm-ic">${I('checksq',18)}</span><span><b>Demanda</b><small>Tarefa da equipe no kanban</small></span></button>`;
   m.classList.remove('hidden');$('#newBtn').setAttribute('aria-expanded','true');
-  $$('[data-novo]',m).forEach(b=>b.onclick=()=>{fecharMenuNovo();const k=b.dataset.novo;k==='ideia'?abrirIdeia(null):k==='roteiro'?abrirRoteiro(null):k==='demanda'?abrirPost(null,{tipo:'demanda'}):abrirPost(null,{})});
+  $$('[data-novo]',m).forEach(b=>b.onclick=()=>{fecharMenuNovo();const k=b.dataset.novo;k==='ideia'?abrirPost(null,{col:colIdeias()}):k==='roteiro'?abrirRoteiro(null):k==='demanda'?abrirPost(null,{tipo:'demanda'}):abrirPost(null,{})});
   const p=m.querySelector('button');if(p)p.focus();
 }
 function pintarQuem(){
@@ -7467,6 +7580,7 @@ function escolherQuemSou(){
   }
   S.ready=true;pintarQuem();render();
   setTimeout(garantirEquipe,400);
+  setTimeout(migrarIdeias,900);
   carregarMeta().then(()=>{if(S.view==='perf')render()});
 })();
 
