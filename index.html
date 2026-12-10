@@ -1434,8 +1434,8 @@ select.sel{height:40px;padding:0 12px}
 .ciclo{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ciclo-h{display:flex;flex-direction:column}
 .ciclo-h b{font-size:17px;font-weight:700;letter-spacing:-.01em}
-.ciclo-o{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ciclo-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:11px 13px;border-radius:16px;background:var(--surface-2);border:1px solid transparent;transition:background .12s,border-color .12s}
+.ciclo-o{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ciclo-b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 11px;border-radius:16px;background:var(--surface-2);border:1px solid transparent;transition:background .12s,border-color .12s}
 .ciclo-b b{font-size:13px;font-weight:600;color:var(--text)}
 .ciclo-b span{font-size:11.5px;color:var(--text-3)}
 .ciclo-b:hover{background:var(--accent-soft);border-color:var(--vde)}
@@ -6499,117 +6499,318 @@ document.addEventListener('click',ev=>{
    Cada tema escolhido cai na coluna do kanban (ou no banco de ideias).
    ========================================================= */
 const CAMP_FASES=[
-  {id:'1f',nome:'1ª fase',sub:'OAB · prova objetiva',fase:['1ª fase','1ª e 2ª fase']},
-  {id:'2f',nome:'2ª fase',sub:'OAB · peça e discursivas',fase:['2ª fase','1ª e 2ª fase']},
+  {id:'1f',nome:'1ª fase',sub:'OAB · prova objetiva',fase:['1ª fase','1ª e 2ª fase','Geral']},
+  {id:'2f',nome:'2ª fase',sub:'OAB · peça e discursivas',fase:['2ª fase','1ª e 2ª fase','Geral']},
   {id:'3f',nome:'3ª fase',sub:'Próxima etapa',fase:[]},
   {id:'noc',nome:'Nocaute',sub:'Revisão Nocaute',prod:'Revisão Nocaute'}
 ];
+/* momentos do ciclo da OAB (os 9 do banco de conteúdos) + os momentos comerciais */
 const CAMP_OBJ={
-  captura:{nome:'Captura',sub:'Gerar lista: aulão, material gratuito, inscrição',data:'Início da captação'},
+  edital:{nome:'Edital publicado',sub:'Saiu o edital: datas e o que muda',data:'Dia do edital'},
+  inscricoes:{nome:'Inscrições',sub:'Abertura, prazo e boleto',data:'Abertura das inscrições'},
+  captura:{nome:'Captura',sub:'Aulão, desafio, material no ManyChat',data:'Início da captação'},
   venda:{nome:'Venda',sub:'Carrinho aberto da turma',data:'Abertura das vendas'},
-  prova:{nome:'Reta final e prova',sub:'Véspera, dia da prova e gabarito',data:'Dia da prova'},
-  resultado:{nome:'Resultado',sub:'Saiu o resultado, recursos e próximos passos',data:'Dia do resultado'},
-  durante:{nome:'Durante a revisão',sub:'Aulas ao vivo, lembretes e materiais do dia',data:'1º dia de aula'}
+  preparacao:{nome:'Preparação',sub:'Início da turma, cronograma e rotina',data:'Início da turma'},
+  reta:{nome:'Reta final',sub:'Revisão, véspera e checklist',data:'Dia da prova'},
+  prova:{nome:'Dia da prova',sub:'Boa prova e energia do portão',data:'Dia da prova'},
+  posprova:{nome:'Pós-prova',sub:'Comentários, gabarito e anulações',data:'Dia da prova'},
+  recursos:{nome:'Recursos',sub:'Prazo recursal e ouvidoria',data:'Abertura do prazo recursal'},
+  resultado:{nome:'Dia do resultado',sub:'Saiu o resultado',data:'Dia do resultado'},
+  posresultado:{nome:'Pós-resultado',sub:'Aprovados, reprovados e próximo passo',data:'Dia do resultado'},
+  repescagem:{nome:'Repescagem',sub:'Edital, Último Passo e turma',data:'Edital da repescagem'},
+  programacao:{nome:'Programação',sub:'Como funciona e o que vai ter',data:'1º dia de aula'},
+  durante:{nome:'Durante',sub:'Aula a aula, lembretes do dia',data:'1º dia de aula'},
+  encerramento:{nome:'Encerramento',sub:'Retrospectiva e o que acharam',data:'Último dia de aula'}
 };
-const campObjsDe=f=>f==='noc'?['captura','durante','venda']:['captura','venda','prova','resultado'];
-/* q: antes | dia | depois · d: dias · f: formato */
+const campObjsDe=f=>f==='noc'?['captura','programacao','durante','encerramento','venda']
+  :f==='2f'?['edital','inscricoes','captura','venda','preparacao','reta','prova','posprova','recursos','resultado','posresultado','repescagem']
+  :['edital','inscricoes','captura','venda','preparacao','reta','prova','posprova','recursos','resultado','posresultado'];
+/* temas tirados do Trello (2.077 cards da OAB), do banco de conteúdos e do que já rodou.
+   [tema, antes|dia|depois, dias, formato] · chave_2f / chave_1f / chave_noc sobrescrevem a geral */
 const CAMP_BANCO={
+  edital:[
+    ['Saiu o edital da OAB {ex}: e agora?','dia',0,'Carrossel nativo'],
+    ['Datas do edital: inscrição, prova e resultado','dia',0,'Carrossel'],
+    ['Edital completo no ManyChat (material em PDF)','dia',0,'Reels nativo'],
+    ['O que mudou nesse edital','depois',1,'Carrossel'],
+    ['Resumo de datas pra salvar (calendário da OAB)','depois',2,'Story'],
+    ['Quanto tempo falta: monte seu plano até a prova','depois',3,'Carrossel']
+  ],
+  inscricoes:[
+    ['Inscrições abertas OAB {ex} (card único)','dia',0,'Carrossel'],
+    ['Passo a passo da inscrição','dia',0,'Story'],
+    ['Como fazer a prova sem pagar a inscrição (isenção)','depois',1,'Carrossel nativo'],
+    ['Não perca seu prazo de inscrição!','depois',5,'Story'],
+    ['Último dia para pagar o boleto da inscrição','depois',7,'Post estático'],
+    ['Fechamento das inscrições','depois',8,'Story']
+  ],
+  inscricoes_2f:[
+    ['Inscrições abertas pra 2ª fase / repescagem','dia',0,'Carrossel'],
+    ['Escolha da disciplina: como decidir a sua área','dia',0,'Reels'],
+    ['Não perca seu prazo de inscrição!','depois',5,'Story'],
+    ['Fechamento das inscrições','depois',7,'Story']
+  ],
   captura:[
-    ['Teaser: vem aí algo novo pra {fase}','antes',3,'Story'],
-    ['Abertura das inscrições do aulão gratuito de {fase}','dia',0,'Carrossel'],
-    ['Erros que podem te reprovar na {fase}','depois',1,'Reels'],
-    ['O que mais cai na {fase} (material gratuito no ManyChat)','depois',2,'Reels'],
-    ['Cronograma gratuito de estudos pra {fase}','depois',3,'Carrossel'],
-    ['Aprovado conta: como eu estudei pra {fase}','depois',4,'Reels'],
-    ['Bastidores do time VDE preparando o aulão','depois',5,'Story'],
-    ['Última chance de se inscrever no aulão','depois',6,'Story']
+    ['Teaser: vem aí (aulão / desafio / material gratuito)','antes',3,'Story'],
+    ['Abertura da captação: se inscreve no evento gratuito','dia',0,'Carrossel'],
+    ['Material gratuito no ManyChat (comenta a palavrinha)','depois',1,'Reels nativo'],
+    ['Erros que reprovam na {fase}','depois',2,'Reels'],
+    ['Por onde começar os estudos pra {fase}','depois',3,'Carrossel'],
+    ['Depoimento: como passei na OAB','depois',4,'Reels'],
+    ['Lembrete: amanhã tem aula ao vivo','depois',6,'Story'],
+    ['Última chamada pro evento gratuito','depois',7,'Story']
+  ],
+  captura_2f:[
+    ['Teaser: vem aí (aulão / desafio de peças)','antes',3,'Story'],
+    ['Abertura da captação: se inscreve no evento gratuito','dia',0,'Carrossel'],
+    ['Peças que mais caem (esqueletos no ManyChat)','depois',1,'Reels nativo'],
+    ['Qual é a peça? (questão pra comentar)','depois',2,'Carrossel'],
+    ['Escolha da disciplina: como decidir a sua área','depois',3,'Reels'],
+    ['Erros que podem te reprovar na 2ª fase','depois',4,'Carrossel'],
+    ['Lembrete: amanhã tem aula ao vivo','depois',6,'Story'],
+    ['Última chamada pro evento gratuito','depois',7,'Story']
   ],
   venda:[
-    ['Aquecimento: você está estudando do jeito certo pra {fase}?','antes',3,'Reels'],
-    ['Live de lançamento da turma de {fase}','dia',0,'Live'],
-    ['Carrinho aberto: tudo o que tem na turma de {fase}','dia',0,'Carrossel'],
-    ['Diferenciais da turma VDE de {fase}','depois',1,'Carrossel'],
-    ['Prova social: aprovados VDE na {fase}','depois',2,'Reels'],
-    ['Quebra de objeção: “não tenho tempo pra estudar”','depois',3,'Reels'],
-    ['Tour pela plataforma e pelo app VDE','depois',4,'Reels'],
-    ['Garantia VDE: estude sem risco','depois',5,'Post estático'],
-    ['Últimas vagas com bônus','depois',6,'Story'],
-    ['Encerramento das vendas','depois',7,'Story']
+    ['Live de lançamento da turma','dia',0,'Live'],
+    ['Matrículas abertas (post fixado + ManyChat)','dia',0,'Carrossel'],
+    ['Diferenciais da turma VDE','depois',1,'Carrossel'],
+    ['Turmas disponíveis pra você se preparar com o VDE','depois',1,'Carrossel'],
+    ['Tour pela plataforma e pelo app VDE','depois',2,'Reels'],
+    ['Prova social do método (aprovados VDE)','depois',3,'Carrossel'],
+    ['Garantia VDE','depois',4,'Carrossel'],
+    ['Stories de venda: preço, turma e bônus','depois',4,'Story'],
+    ['Caixinha: tire suas dúvidas sobre a turma','depois',5,'Reels nativo'],
+    ['A turma começa hoje / últimas vagas','depois',7,'Story']
+  ],
+  venda_2f:[
+    ['Live de lançamento da turma de 2ª fase','dia',0,'Live'],
+    ['Matrículas abertas (post fixado + ManyChat)','dia',0,'Carrossel'],
+    ['Por que escolher o VDE pra sua 2ª fase','depois',1,'Carrossel'],
+    ['Professores por disciplina (time VDE)','depois',2,'Carrossel'],
+    ['Correção de peças: como funciona','depois',3,'Reels'],
+    ['Garantia VDE: tirou 39 pontos? estude a 2ª fase','depois',3,'Reels nativo'],
+    ['Stories de venda: preço, turma e bônus','depois',4,'Story'],
+    ['Prova social: aprovados na 2ª fase','depois',5,'Carrossel'],
+    ['A turma começa hoje / últimas vagas','depois',7,'Story']
+  ],
+  preparacao:[
+    ['Início do cronograma da turma','dia',0,'Post estático'],
+    ['Passo a passo pra estudar com o app VDE','dia',0,'Carrossel'],
+    ['Como se preparar pra OAB: o passo a passo','depois',2,'Carrossel'],
+    ['Tô com o cronograma atrasado, e agora?','depois',7,'Carrossel nativo'],
+    ['Rotina de estudos de quem trabalha','depois',9,'Reels'],
+    ['Como fazer um bom simulado','depois',14,'Carrossel'],
+    ['Dica de prof (vídeo curto)','depois',3,'Reels'],
+    ['Você sabe a diferença? (X vs Y)','depois',5,'Carrossel']
+  ],
+  preparacao_2f:[
+    ['Novo cronograma de 2ª fase','dia',0,'Post estático'],
+    ['Como funciona a 2ª fase','dia',0,'Carrossel'],
+    ['Estrutura de peça: o esqueleto que não pode faltar','depois',3,'Carrossel'],
+    ['Família de peças','depois',5,'Carrossel'],
+    ['Qual é a peça? (questão pra comentar)','depois',7,'Carrossel'],
+    ['Como usar o Vade Mecum na prova (Vadão)','depois',9,'Reels'],
+    ['Tô com o cronograma atrasado, e agora?','depois',12,'Carrossel nativo']
+  ],
+  reta:[
+    ['Contagem regressiva: faltam 7 dias','antes',7,'Story'],
+    ['Chamada pra revisão de véspera (ManyChat)','antes',5,'Estático'],
+    ['A pior sensação da reta final: parece que esqueci tudo','antes',4,'Reels'],
+    ['Dicas finais dos profs','antes',3,'Reels nativo'],
+    ['Como é a fiscalização da FGV no dia da prova','antes',2,'Reels edição'],
+    ['Checklist oficial pra prova da OAB','antes',1,'Estático'],
+    ['Memes de oabeiro: o mood da véspera','antes',1,'Carrossel nativo'],
+    ['Revisão de véspera ao vivo (lembrete)','antes',1,'Story']
+  ],
+  reta_2f:[
+    ['Contagem regressiva: faltam 7 dias','antes',7,'Story'],
+    ['Peças que mais caem por disciplina','antes',6,'Reels nativo'],
+    ['Erros que podem te reprovar na 2ª fase','antes',5,'Carrossel'],
+    ['O que revisar em cada disciplina','antes',4,'Carrossel'],
+    ['Dicas finais dos profs pra 2ª fase','antes',3,'Reels nativo'],
+    ['Como é a fiscalização da FGV no dia da prova','antes',2,'Reels edição'],
+    ['Checklist oficial pra prova (o que levar e o que pode no Vade)','antes',1,'Estático'],
+    ['Revisão de véspera ao vivo (lembrete)','antes',1,'Story']
   ],
   prova:[
-    ['Contagem regressiva: falta 1 semana pra {fase}','antes',7,'Story'],
-    ['O que revisar em cada matéria na véspera','antes',3,'Carrossel'],
-    ['Como é a fiscalização da FGV no dia da prova','antes',2,'Reels'],
-    ['Checklist do que levar no dia da prova','antes',1,'Carrossel'],
-    ['Recado dos professores pra véspera','antes',1,'Reels'],
-    ['Boa prova, oabeiro!','dia',0,'Story'],
-    ['O que você achou da prova?','dia',0,'Post estático'],
-    ['Correção ao vivo e gabarito extraoficial','dia',0,'Live'],
-    ['Questões passíveis de anulação e recurso','depois',2,'Carrossel']
+    ['Boa prova! (vídeo com os professores)','dia',0,'Reels nativo'],
+    ['Post-it: boa prova!','dia',0,'Carrossel nativo'],
+    ['POV: energia do portão de prova','dia',0,'Reels nativo'],
+    ['O que você achou da prova?','dia',0,'Estático'],
+    ['Correção ao vivo hoje à noite (lembrete)','dia',0,'Story']
+  ],
+  posprova:[
+    ['O que você achou da prova? (caixinha)','dia',0,'Estático'],
+    ['Gabarito extraoficial / correção ao vivo','dia',0,'Live'],
+    ['Comentário de prova por disciplina (ManyChat)','depois',1,'Reels nativo'],
+    ['Apostas que acertamos (uma matéria x uma aposta)','depois',1,'Reels nativo'],
+    ['Gabarito preliminar divulgado','depois',2,'Carrossel'],
+    ['Questões passíveis de anulação','depois',2,'Carrossel nativo'],
+    ['Histórico de anulações na OAB','depois',3,'Carrossel nativo'],
+    ['Memes pós-prova','depois',2,'Carrossel nativo']
+  ],
+  posprova_2f:[
+    ['O que você achou da prova? (caixinha)','dia',0,'Estático'],
+    ['Peças cobradas na 2ª fase (timing post)','dia',0,'Carrossel'],
+    ['Correção ao vivo com os professores','dia',0,'Live'],
+    ['Comentário de prova por disciplina (ManyChat)','depois',1,'Reels nativo'],
+    ['Apostas do time VDE que caíram','depois',1,'Reels edição'],
+    ['Anulações possíveis por disciplina','depois',3,'Carrossel'],
+    ['Padrão de resposta preliminar saiu','depois',5,'Carrossel']
+  ],
+  recursos:[
+    ['Atenção: prazo recursal aberto!','dia',0,'Carrossel'],
+    ['Como interpor seu recurso por conta própria (tutorial)','dia',0,'Reels nativo'],
+    ['Modelos de recurso (ManyChat)','depois',1,'Reels nativo'],
+    ['Estudar agora ou esperar o recurso?','depois',1,'Carrossel'],
+    ['Dica de prof: o que argumentar no recurso','depois',2,'Reels'],
+    ['Tudo sobre a Ouvidoria (depois do definitivo)','depois',7,'Carrossel'],
+    ['Último dia do prazo recursal','depois',3,'Story']
+  ],
+  recursos_2f:[
+    ['Atenção: prazo recursal aberto!','dia',0,'Carrossel'],
+    ['O VDE faz o recurso da sua 2ª fase (ManyChat)','dia',0,'Carrossel'],
+    ['Como interpor seu recurso por conta própria (tutorial)','depois',1,'Reels nativo'],
+    ['Protocolei meu recurso. E agora? Espero? Entro na turma?','depois',2,'Carrossel'],
+    ['Estudar agora ou esperar o recurso?','depois',2,'Carrossel'],
+    ['Tudo sobre a Ouvidoria (depois do definitivo)','depois',7,'Carrossel'],
+    ['Último dia do prazo recursal','depois',3,'Story']
   ],
   resultado:[
-    ['Quando sai o resultado da {fase}?','antes',2,'Story'],
-    ['Saiu o resultado! Como consultar','dia',0,'Post estático'],
-    ['Comemoração: aprovados VDE','dia',0,'Reels'],
-    ['Não passou? O que fazer agora','depois',1,'Carrossel'],
-    ['Prazo e passo a passo do recurso','depois',1,'Carrossel'],
-    ['Depoimentos de aprovados','depois',3,'Reels'],
-    ['Próximo passo: como se preparar pra próxima etapa','depois',4,'Carrossel']
+    ['Quando sai o resultado? (ansiedade de pré-resultado)','antes',1,'Carrossel nativo'],
+    ['Saiu o resultado! (comunicado)','dia',0,'Estático'],
+    ['Resultado saiu, e agora? O que ainda pode acontecer','dia',0,'Reels nativo'],
+    ['Parabéns aos aprovados! Conta sua experiência VDE','dia',0,'Nativo'],
+    ['Post para reprovados (copy emocionante)','dia',0,'Post (feed)'],
+    ['Iniciado o prazo recursal do resultado preliminar','dia',0,'Story'],
+    ['Memes do dia do resultado','dia',0,'Reels nativo']
   ],
-  durante:[
-    ['Começa hoje: Revisão Nocaute dia 01','dia',0,'Story'],
-    ['Programação do dia (feed e story)','dia',0,'Story'],
-    ['Lembrete da aula de hoje','dia',0,'Story'],
-    ['Melhores momentos da aula de ontem','depois',1,'Reels'],
-    ['Material do dia no ManyChat','depois',1,'Reels'],
-    ['Encerramento do Nocaute e recado dos professores','depois',5,'Reels']
+  posresultado:[
+    ['8 em cada 10 candidatos reprovam na OAB','depois',1,'Carrossel'],
+    ['Caixinha: não passei, tô com vontade de desistir','depois',1,'Reels nativo'],
+    ['Erros que reprovam (e como não repetir)','depois',2,'Carrossel'],
+    ['Como estudar depois de reprovar','depois',3,'Carrossel'],
+    ['Passei, e agora? (próximo passo + cupom)','depois',1,'Carrossel'],
+    ['Depoimentos de aprovados VDE','depois',3,'Reels'],
+    ['Como passei na OAB: estratégias reais e replicáveis','depois',4,'Carrossel nativo'],
+    ['Próxima turma: recomeço com o VDE','depois',5,'Carrossel']
+  ],
+  posresultado_2f:[
+    ['Carta aberta aos reprovados: precisamos falar sobre isso','depois',1,'Nativo'],
+    ['Caixinha: não passei, tô com vontade de desistir','depois',1,'Reels nativo'],
+    ['Erros que podem te reprovar na 2ª fase','depois',2,'Carrossel'],
+    ['Repescagem: como funciona','depois',2,'Reels nativo'],
+    ['O que muda na preparação quando você está na repescagem','depois',3,'Carrossel'],
+    ['Passei! E agora? (carteira da OAB e próximos passos)','depois',1,'Carrossel'],
+    ['Depoimentos de aprovados VDE','depois',3,'Reels'],
+    ['Inscrições abertas da turma de repescagem','depois',4,'Carrossel']
+  ],
+  repescagem:[
+    ['Edital de repescagem: aguardando sair','antes',3,'Story'],
+    ['Saiu o edital da repescagem! Datas importantes','dia',0,'Carrossel'],
+    ['Como funciona a repescagem (caixinha)','depois',1,'Reels nativo'],
+    ['Último Passo: tudo o que você vai aprender','depois',2,'Carrossel'],
+    ['Programação do Último Passo','depois',3,'Carrossel'],
+    ['Aula 1: como se preparar pra repescagem com o VDE','depois',4,'Carrossel'],
+    ['Motivacional: sua nova proteção de tela','depois',5,'Reels edição'],
+    ['Início do cronograma da repescagem','depois',7,'Estático']
   ],
   captura_noc:[
-    ['Vem aí a Revisão Nocaute','antes',3,'Story'],
+    ['Vem aí a Revisão Nocaute (teaser)','antes',3,'Reels edição'],
     ['Inscrições abertas: Revisão Nocaute 100% gratuita','dia',0,'Carrossel'],
-    ['Programação completa do Nocaute, dia a dia','depois',1,'Carrossel'],
-    ['Por que revisar com o Nocaute na reta final','depois',2,'Reels'],
-    ['App Nocaute: como acessar','depois',3,'Reels'],
-    ['Amanhã começa o Nocaute: se inscreve','depois',5,'Story']
+    ['5 motivos pra se inscrever na Nocaute','depois',1,'Carrossel'],
+    ['Por que se inscrever o quanto antes','depois',2,'Reels edição'],
+    ['Não posso, tenho planos… os planos: Revisão Nocaute','depois',3,'Estático'],
+    ['Apresentando a Nocaute (trend de publi)','depois',4,'Reels edição'],
+    ['Tour pela plataforma Nocaute (ranking e competição)','depois',5,'Carrossel'],
+    ['Convocação pra Nocaute','depois',6,'Reels nativo']
+  ],
+  programacao_noc:[
+    ['Programação oficial da Revisão Nocaute','antes',3,'Carrossel'],
+    ['Como funciona a Revisão Nocaute','antes',3,'Carrossel'],
+    ['Como se preparar pra Nocaute','antes',2,'Carrossel'],
+    ['Cronograma Nocaute','antes',2,'Carrossel'],
+    ['Telas únicas da programação de cada dia (feed e story)','antes',1,'Story'],
+    ['Um dia pré-Nocaute em fotos','antes',1,'Carrossel nativo'],
+    ['Despertador tocando… lembra que ainda não é hoje a Nocaute','antes',1,'Reels edição']
+  ],
+  durante_noc:[
+    ['Revisão Nocaute: dia 01 (lembrete)','dia',0,'Story'],
+    ['Programação do dia (feed e story)','dia',0,'Story'],
+    ['Hoje tem Nocaute, revisão e questões','dia',0,'Reels nativo'],
+    ['Melhores momentos da aula de ontem','depois',1,'Reels'],
+    ['Material do dia no ManyChat','depois',1,'Reels nativo'],
+    ['Revisão Nocaute: dia 02 (lembrete)','depois',1,'Story'],
+    ['Revisão Nocaute: dia 03 (lembrete)','depois',2,'Story'],
+    ['Revisão de véspera (último dia)','depois',5,'Story']
+  ],
+  encerramento_noc:[
+    ['O que você achou da Revisão Nocaute?','dia',0,'Carrossel'],
+    ['Retrospectiva da semana Nocaute','depois',1,'Reels edição'],
+    ['Melhores momentos da Nocaute','depois',1,'Reels'],
+    ['Camisas: Nocaute is my passion','depois',2,'Estático'],
+    ['Depoimentos de quem revisou com a Nocaute','depois',2,'Reels']
   ],
   venda_noc:[
-    ['Oferta exclusiva pra quem fez o Nocaute','dia',0,'Carrossel'],
-    ['Depoimentos de quem revisou com o Nocaute','depois',1,'Reels'],
-    ['O que vem depois da revisão: próxima turma','depois',2,'Carrossel'],
+    ['Oferta exclusiva pra quem fez a Nocaute','dia',0,'Carrossel'],
+    ['Próxima turma: o que vem depois da revisão','depois',1,'Carrossel'],
+    ['Stories de venda: preço, turma e bônus','depois',1,'Story'],
     ['Últimas horas da oferta','depois',3,'Story']
   ]
 };
-const CAMP_CICLO={
-  captura:/inscri|edital|prepara|cronograma/,
-  venda:/prepara|cronograma|inscri/,
-  prova:/reta final|vespera|dia da prova|pos-prova|prova e pos/,
-  resultado:/resultado|recurso|ouvidoria|repescagem/,
-  durante:/reta final|vespera/
+/* como achar no histórico do Trello o que já postamos nesse momento */
+const CAMP_HIST={
+  edital:{ciclo:/edital publicado/},
+  inscricoes:{ciclo:/inscri/},
+  captura:{cat:/Vendas|captação/,tit:/capta|gratuit|aul[aã]o|desafio|destrava|manychat|inscri/},
+  venda:{cat:/Vendas|captação/,quadro:/Story de vendas|Coleção/},
+  preparacao:{ciclo:/prepara|cronograma/},
+  reta:{ciclo:/reta final|vespera/},
+  prova:{ciclo:/dia da prova/},
+  posprova:{ciclo:/pos-prova|prova e pos/},
+  recursos:{ciclo:/recurso|ouvidoria/},
+  resultado:{ciclo:/resultado/,quadro:/^Resultado$|Parabéns|Meme|Ansiedade/},
+  posresultado:{ciclo:/resultado/,quadro:/Reprovação|Erros que reprovam|Parabéns|Depoimentos/},
+  repescagem:{ciclo:/repescagem/},
+  programacao:{tit:/programa|cronograma|como funciona|como se preparar|pr[eé]-nocaute|despertador/},
+  durante:{tit:/dia 0|lembrete|hoje tem|dia \d/},
+  encerramento:{tit:/achou|retrospectiva|melhores|camisa/}
 };
 function campBancoChave(f,o){return f+'|'+o}
 function campSugestoes(f,o){
   const fase=CAMP_FASES.find(x=>x.id===f);
-  const base=(f==='noc'&&CAMP_BANCO[o+'_noc'])||CAMP_BANCO[o]||[];
-  const padrao=base.map(([t,q,d,fm],i)=>({id:'p'+i,t:t.replace(/\{fase\}/g,fase.nome),quando:q,dias:d,fmt:fm,orig:'padrao'}));
+  const base=CAMP_BANCO[o+'_'+f]||CAMP_BANCO[o]||[];
+  const ex=(S.board.exameAtual||'48');
+  const padrao=base.map(([t,q,d,fm],i)=>({id:'p'+i,t:t.replace(/\{fase\}/g,fase.nome).replace(/\{ex\}/g,ex),quando:q,dias:d,fmt:fm,orig:'padrao'}));
   const salvos=((S.board.campBanco||{})[campBancoChave(f,o)]||[]).map(t=>({...t,orig:'salvo'}));
   return [...salvos,...padrao];
 }
-/* o que já foi postado nesse mesmo momento, no histórico do Trello */
 function campHistorico(f,o){
   if(f==='3f')return[];
   let b;try{b=banco('oab')}catch(e){return[]}
-  const fase=CAMP_FASES.find(x=>x.id===f),rx=CAMP_CICLO[o];
-  const vistos=new Set();
-  return b.itens.filter(r=>{
-    if(r._ph||!r.titulo||r.titulo.length<12||/^\(/.test(r.titulo))return false;
-    if(f==='noc'){if(!(r.produtos||[]).includes('Revisão Nocaute'))return false}
-    else if(fase.fase.length&&!fase.fase.includes(r.fase))return false;
-    const cic=norm((r.ciclo||[]).join(' '));
-    if(o==='venda'||o==='captura'){if(!/Vendas|captação|Avisos/.test(r.categoria)&&!(rx&&rx.test(cic)))return false}
-    else if(!(rx&&rx.test(cic)))return false;
-    const k=norm(r.titulo);if(vistos.has(k))return false;vistos.add(k);return true;
-  }).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))).slice(0,12)
-    .map(r=>({id:'h'+r.id,t:r.titulo,quando:'dia',dias:0,fmt:r.formato&&r.formato!=='Não informado'?r.formato:'',orig:'hist',quandoFoi:r.data,obs:r.copy||'',url:r.url}));
+  const fase=CAMP_FASES.find(x=>x.id===f),r=CAMP_HIST[o]||{};
+  const cont=new Map();
+  b.itens.forEach(x=>{
+    if(x._ph||!x.titulo||x.titulo.length<10)return;
+    if(f==='noc'){if(!(x.produtos||[]).includes('Revisão Nocaute'))return}
+    else if(!fase.fase.includes(x.fase))return;
+    if(f!=='noc'&&(o==='captura'||o==='venda')&&(x.produtos||[]).includes('Revisão Nocaute'))return;
+    const cic=norm((x.ciclo||[]).join(' ')),tit=norm(x.titulo),qs=(x.quadros||[]).join('|');
+    if(f==='noc'&&o==='venda'){if(!/Vendas|captação/.test(x.categoria))return}
+    else if(f==='noc'&&o==='captura'){if(!/capta|inscri|motivo|convoca|apresentando|tour|quanto antes|planos/.test(tit))return}
+    else{
+      if(r.ciclo&&!r.ciclo.test(cic))return;
+      if(r.cat&&!r.cat.test(x.categoria||''))return;
+      if(r.quadro&&!r.quadro.test(qs))return;
+      if(r.tit&&!r.tit.test(tit))return;
+      if(!r.ciclo&&!r.cat&&!r.tit&&!r.quadro)return;
+    }
+    const k=tit.replace(/\b(oab|dia)\s*\d+\b/g,'').replace(/[^a-z0-9 ]/g,'').trim();
+    const c=cont.get(k);
+    if(c){c.vezes++;if(String(x.data)>String(c.quandoFoi))c.quandoFoi=x.data}
+    else cont.set(k,{id:'h'+x.id,t:x.titulo,quando:'dia',dias:0,fmt:x.formato&&x.formato!=='Não informado'?x.formato:'',orig:'hist',quandoFoi:x.data,obs:x.copy||'',url:x.url,vezes:1});
+  });
+  return [...cont.values()].sort((a,b)=>b.vezes-a.vezes||String(b.quandoFoi||'').localeCompare(String(a.quandoFoi||''))).slice(0,15);
 }
 function campProxData(f,o){
   const fase=CAMP_FASES.find(x=>x.id===f);
@@ -6671,7 +6872,7 @@ function abrirCampanha(opt){
         return `<div class="cp-i ${t.on?'on':''}" data-ci="${esc(t.id)}">
           <label class="cp-ck"><input type="checkbox" ${t.on?'checked':''} data-cck aria-label="Incluir ${esc(t.t)}"></label>
           <div class="cp-it"><b>${esc(t.t)}</b>
-            <span class="rsub">${t.orig==='hist'?`Já postado em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
+            <span class="rsub">${t.orig==='hist'?`${t.vezes>1?'Postamos '+t.vezes+' vezes · última':'Postado'} em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t,!!st.data))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
           <select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
         </div>`};
       const sug=st.itens.filter(t=>t.orig!=='hist'),hist=st.itens.filter(t=>t.orig==='hist'),n=st.itens.filter(t=>t.on).length;
