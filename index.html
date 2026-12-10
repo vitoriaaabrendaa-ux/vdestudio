@@ -1404,6 +1404,32 @@ select.sel{height:40px;padding:0 12px}
 .cp-d{height:36px!important;font-size:12.5px}
 .cp-add{display:flex;gap:8px}
 .cp-add .inp{flex:1}
+.card.atrasado{background:#fff1f2;border-color:#fecdd3;box-shadow:inset 3px 0 0 #e11d48}
+.card.atrasado:hover{background:#fff5f6;border-color:#fda4af}
+.card.vence{background:#fffbea;border-color:#fde68a;box-shadow:inset 3px 0 0 #f5b800}
+.when.late{color:#be123c;font-weight:600}
+.when.soon{color:#a16207;font-weight:600}
+:root[data-theme="dark"] .card.atrasado{background:#2a1218;border-color:#5b1f2c}
+:root[data-theme="dark"] .card.vence{background:#2a2410;border-color:#5a4a12}
+:root[data-theme="dark"] .when.late{color:#fb7185}
+:root[data-theme="dark"] .when.soon{color:#facc15}
+.pn-exp{margin-left:auto;display:flex;gap:8px;align-self:flex-end}
+.pn-print-h{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{height:auto;overflow:visible;background:#fff!important}
+  body *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  aside,.topbar,.filterbar,.banner,.pn-exp,.pnfil,.pnsub,#scrim,#sheetHost,.toast,.hint-tip{display:none!important}
+  .app{display:block;padding:0}
+  .view>*{animation:none!important;opacity:1!important}
+  main,.view{overflow:visible!important;height:auto!important;padding:0!important}
+  .pn-print-h{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:0 0 12px;border-bottom:2px solid #5a009f}
+  .pn-print-h b{font-size:18px;color:#5a009f}
+  .pn-print-h span{font-size:11px;color:#535162}
+  .panel,.kpi{break-inside:avoid;border:1px solid #e4e2ea!important;box-shadow:none!important}
+  .pngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+}
 .ciclos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
 .ciclo{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ciclo-h{display:flex;flex-direction:column}
@@ -2171,11 +2197,12 @@ function cardHTML(p,compact){
   const cat=acharCat(p.cat);
   const extra=[...nomes(p.forms,acharForm),...nomes(p.plats,acharPlat)].slice(0,3)
     .map(x=>`<span class="tagx">${esc(x.name)}</span>`).join('');
-  const atras=p.date&&p.date<HOJE;
+  const fim=colFeita(p.col);
+  const atras=!fim&&p.date&&p.date<HOJE,vence=!fim&&!atras&&p.date&&p.date<=somaDias(HOJE,1);
   const gente=(p.people||[]).slice(0,3).map(id=>avatar(id)).join('');
   const feitos=(p.checks||[]).filter(c=>c.d).length,total=(p.checks||[]).length;
   return `
-  <article class="card" data-card="${p.id}" tabindex="0">
+  <article class="card${atras?' atrasado':vence?' vence':''}" data-card="${p.id}" tabindex="0">
     ${cov?`<div class="cover ${cov.cls}" style="${cov.style}"></div>`:''}
     ${S.canWrite?`<button class="grip" data-grip="${p.id}" aria-label="Arrastar">${I('grip',14)}</button>`:''}
     <div class="card-b">
@@ -2185,7 +2212,7 @@ function cardHTML(p,compact){
       ${tags||extra?`<div class="chips">${tags}${extra}</div>`:''}
       ${cat?`<div class="cat"><i class="dot" style="--c:${esc(cat.color)}"></i>${esc(cat.name)}</div>`:''}
       <div class="card-f">
-        ${p.date?`<span class="when ${atras?'late':''}">${I('clock',12)} ${fmtCurto(p.date)}${p.time?' · '+esc(p.time):''}</span>`:''}
+        ${p.date?`<span class="when ${atras?'late':vence?'soon':''}">${I('clock',12)} ${fmtCurto(p.date)}${p.time?' · '+esc(p.time):''}${atras?' · atrasado':p.date===HOJE&&vence?' · hoje':vence?' · amanhã':''}</span>`:''}
         ${total?`<span class="when">${I('checksq',12)} ${feitos}/${total}</span>`:''}
         ${temStats(p.stats)?`<span class="when">♥ ${fmtNum(p.stats.likes)}${Number(p.stats.comments)?' · 💬 '+fmtNum(p.stats.comments):''}</span>`:''}
         ${gente?`<span class="who-stack">${gente}</span>`:''}
@@ -2193,6 +2220,7 @@ function cardHTML(p,compact){
     </div>
   </article>`;
 }
+function colFeita(cid){const c=S.board.columns.find(x=>x.id===cid);return !!(c&&/publicad|postad/i.test(c.name))}
 function coverStyle(c){
   if(!c)return null;
   if(c.type==='img'&&c.asset)return{cls:'',style:`background-image:url('${esc(blobSrc(c.asset))}')`};
@@ -2581,14 +2609,14 @@ function linhasPainel(){
   if(st.fonte==='tudo'||st.fonte==='oab'||st.fonte==='con'){
     (st.fonte==='tudo'?['oab','con']:[st.fonte]).forEach(id=>banco(id).itens.forEach(r=>{
       if(!r.data||PN_RX_PH.test(r.categoria||''))return;
-      out.push({data:r.data,cat:catBaseNome(r.categoria),fmt:fmtNorm(r.formato),post:/postad/i.test(r.lista||''),fonte:HIST[id].curto});
+      out.push({data:r.data,t:r.titulo||'',cat:catBaseNome(r.categoria),fmt:fmtNorm(r.formato),post:/postad/i.test(r.lista||''),fonte:HIST[id].curto});
     }));
   }
   if(st.fonte==='tudo'||st.fonte==='kanban'){
     S.posts.forEach(p=>{
       if(p.archived||!p.date||ehDemanda(p))return;
       const c=acharCat(p.cat),fs=nomes(p.forms,acharForm);
-      out.push({data:p.date,cat:c?catBaseNome(c.name):'Sem categoria',fmt:fs.length?fmtNorm(fs[0].name):null,post:pub.includes(p.col)||!!p.url,fonte:'Kanban'});
+      out.push({data:p.date,t:p.title||'',cat:c?catBaseNome(c.name):'Sem categoria',fmt:fs.length?fmtNorm(fs[0].name):null,post:pub.includes(p.col)||!!p.url,fonte:'Kanban'});
     });
   }
   const ate=HOJE,de=st.dias?isoOf(new Date(dOf(HOJE).getTime()-(st.dias-1)*864e5)):'0000';
@@ -2628,7 +2656,9 @@ function viewPainel(root){
       <div><span class="qlab">Fonte</span>${segs('fonte',[['tudo','Tudo'],['oab','OAB'],['con','Concursos'],['kanban','Kanban']])}</div>
       <div><span class="qlab">Período</span>${segs('dias',[[30,'30 dias'],[90,'90 dias'],[180,'6 meses'],[365,'12 meses'],[0,'Tudo']])}</div>
       <div><span class="qlab">Status</span>${segs('soPost',[[false,'Tudo no calendário'],[true,'Só postados']])}</div>
+      ${total?`<div class="pn-exp"><button class="btn" id="pnPdf">${I('pdf',16)}Exportar PDF</button><button class="btn sec" id="pnCsv">${I('csv',16)}Planilha</button></div>`:''}
     </div>
+    <div class="pn-print-h"><b>Relatório de produção · VDE Studio</b><span>${esc(fontes)} · ${fmtCurto(de)} ${dOf(de).getFullYear()} a ${fmtCurto(ate)} ${dOf(ate).getFullYear()}${st.soPost?' · só postados':''} · gerado em ${fmtCurto(HOJE)} ${dOf(HOJE).getFullYear()}</span></div>
     <p class="rsub pnsub">${esc(fontes)} · ${fmtCurto(de)} ${dOf(de).getFullYear()} a ${fmtCurto(ate)} ${dOf(ate).getFullYear()} · conta tudo com data até hoje${st.soPost?' que já foi postado':''}.</p>
     ${!total?`<div class="panel empty"><b>Nada nesse recorte</b><p>Aumente o período ou troque a fonte.</p></div>`:`
     <div class="kpis">
@@ -2653,6 +2683,14 @@ function viewPainel(root){
       <div class="panel"><h3>Conteúdos por semana</h3><p class="hint">Média de ${fmtDec(total/nSem)} por semana.</p>${colunas}</div>
       <div class="panel"><h3>Dias da semana</h3><p class="hint">Em que dia os conteúdos saem.</p>${barras(dows,total,'','do total','pndow')}</div>
     </div>`}`;
+  {const bp=$('#pnPdf',root);if(bp)bp.onclick=()=>{const t0=document.title;document.title=`Relatorio de producao VDE ${de} a ${ate}`;document.body.classList.add('imprimindo');setTimeout(()=>{window.print();document.title=t0;document.body.classList.remove('imprimindo')},60)}}
+  {const bc=$('#pnCsv',root);if(bc)bc.onclick=()=>{
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const res=[['Resumo'],['Período',`${de} a ${ate}`],['Fontes',fontes],['Conteúdos',total],['Por semana',fmtDec(total/nSem)],['Stories por semana',fmtDec(stories/nSem)],[],['Categoria','Total'],...cats,[],['Formato','Total'],...fmts,[],
+      ['Data','Título','Categoria','Formato','Fonte','Postado'],...[...linhas].sort((a,b)=>a.data.localeCompare(b.data)).map(r=>[r.data,r.t,r.cat,r.fmt||'',r.fonte,r.post?'sim':'não'])];
+    const blob=new Blob(['\ufeff'+res.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`relatorio-producao-vde-${de}-a-${ate}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  }}
   $$('[data-pn]',root).forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.pn.split(':');st[k]=k==='fonte'?v:k==='soPost'?v==='true':+v;store('painel',JSON.stringify(st));render()});
 }
 function viewResultados(root){
@@ -5165,7 +5203,18 @@ function resumoPlano(e){
   return fasesDoPlano(e).map(f=>`${f.k==='pre'?'Pré-'+(e.title.toLowerCase().includes('lan')?'lançamento':'evento'):f.k==='dia'?'Lançamento':f.rot}: ${faixa(f.de,f.ate)}`).join(' · ');
 }
 function postsDoEvento(id){return [...S.posts.values()].filter(p=>p.evento===id&&!p.archived)}
+const LEMB_DIAS=10,LEMB_CATS=/^(venda|turma|live|prova|nocaute|campanha|lanc|outro)$/;
+function eventosChegando(){
+  const lim=somaDias(HOJE,LEMB_DIAS);
+  return [...S.events.entries()].map(([id,e])=>({id,...e}))
+    .filter(e=>!e.plan&&!e.lembreteOk&&!e.campanha&&e.date>=HOJE&&e.date<=lim&&LEMB_CATS.test(e.cat||'outro'))
+    .filter(e=>postsDoEvento(e.id).length===0)
+    .map(e=>({...e,_chegando:true}));
+}
 function eventosPendentes(){
+  return [...eventosPendentesPlano(),...eventosChegando()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function eventosPendentesPlano(){
   return [...S.events.entries()].map(([id,e])=>({id,...e}))
     .filter(e=>e.plan&&!e.plan.done&&(e.plan.pre>0||e.plan.pos>0||e.plan.dia!==false))
     .filter(e=>{const fs=fasesDoPlano(e);const ult=fs.length?fs[fs.length-1].ate:e.date;return ult>=HOJE})
@@ -5239,6 +5288,14 @@ async function criarPostsDoEvento(id){
   aviso(`${n} rascunhos criados no kanban, já com as datas de ${e.title}.`);
 }
 S.lembrados=new Set();
+function lembChegando(e){
+  const n=Math.round((dOf(e.date)-dOf(HOJE))/864e5);
+  return `<div class="lemb" style="--c:${esc(e.color||'#7c3aed')}">
+    <div class="lemb-t"><i class="dot"></i><b>${esc(e.title)}</b><span class="rsub">${faixa(e.date,e.end||e.date)}</span></div>
+    <ul><li><b>${n===0?'É hoje':n===1?'É amanhã':'Faltam '+n+' dias'}</b> e ainda não tem nenhum post ligado a esse acontecimento.</li></ul>
+    ${S.canWrite?`<div class="lemb-a"><button class="btn" data-lpost="${e.id}">Criar post</button><button class="btn sec" data-lcamp="${e.id}">Montar campanha</button><button class="btn sec" data-lok="${e.id}">Não precisa de post</button></div>`:''}
+  </div>`;
+}
 function lembreteKanban(forcar){
   const pend=eventosPendentes();
   if(!pend.length){if(forcar)aviso('Nenhum acontecimento pedindo posts agora.');return}
@@ -5249,7 +5306,7 @@ function lembreteKanban(forcar){
   pend.forEach(e=>S.lembrados.add(e.id));
   abrirFolha({titulo:'Lembrete: posts de acontecimentos',
     corpo:`<p class="rsub" style="margin:0">${pend.length===1?'Este acontecimento precisa':'Estes acontecimentos precisam'} de posts e ainda não há nenhum criado para ${pend.length===1?'ele':'eles'}.</p>
-      ${pend.map(e=>`<div class="lemb" style="--c:${esc(e.color||'#7c3aed')}">
+      ${pend.map(e=>e._chegando?lembChegando(e):`<div class="lemb" style="--c:${esc(e.color||'#7c3aed')}">
         <div class="lemb-t"><i class="dot"></i><b>${esc(e.title)}</b><span class="rsub">${faixa(e.date,e.end||e.date)}</span></div>
         <ul>${fasesDoPlano(e).map(f=>`<li>${f.k==='pre'?`Criar posts de <b>pré-lançamento</b> de <b>${faixa(f.de,f.ate)}</b>`:f.k==='dia'?`<b>Lançamento</b> dia <b>${faixa(f.de,f.ate)}</b>`:`<b>${esc(e.plan.posNome||'Vendas')}</b> de <b>${faixa(f.de,f.ate)}</b>`}${f.dias.length>1?` <span class="rsub">(${f.dias.length} posts)</span>`:''}</li>`).join('')}</ul>
         ${S.canWrite?`<div class="lemb-a"><button class="btn" data-cria="${e.id}">Criar rascunhos no kanban</button><button class="btn sec" data-feito="${e.id}">Já resolvi</button><button class="btn sec" data-vev="${e.id}">Editar acontecimento</button></div>`:''}
@@ -5260,6 +5317,12 @@ function lembreteKanban(forcar){
       $$('[data-cria]',el).forEach(b=>b.onclick=async()=>{b.disabled=true;await criarPostsDoEvento(b.dataset.cria);b.closest('.lemb').remove();if(!$('.lemb',el))fechar()});
       $$('[data-feito]',el).forEach(b=>b.onclick=()=>{const e=S.events.get(b.dataset.feito);if(e)putEvento(b.dataset.feito,{...e,plan:{...e.plan,done:true}});b.closest('.lemb').remove();if(!$('.lemb',el))fechar()});
       $$('[data-vev]',el).forEach(b=>b.onclick=()=>{fechar();abrirEvento(b.dataset.vev)});
+      $$('[data-lpost]',el).forEach(b=>b.onclick=async()=>{const id=b.dataset.lpost,e=S.events.get(id);if(!e)return;fechar();
+        const col=(S.board.columns.find(c=>/ideia|briefing|produ/i.test(c.name))||S.board.columns[0]||{}).id||null,pid=nid();
+        await putPost(pid,{title:'Post · '+e.title,brief:'',col,cat:null,tags:[],people:[],perfil:S.filters.perfis[0]||null,plats:[],forms:[],date:e.date,time:'',channel:'',link:'',cover:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',evento:id,createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
+        abrirPost(pid)});
+      $$('[data-lcamp]',el).forEach(b=>b.onclick=()=>{fechar();abrirCampanha()});
+      $$('[data-lok]',el).forEach(b=>b.onclick=()=>{const e=S.events.get(b.dataset.lok);if(e)putEvento(b.dataset.lok,{...e,lembreteOk:true});b.closest('.lemb').remove();if(!$('.lemb',el))fechar()});
     }});
 }
 
