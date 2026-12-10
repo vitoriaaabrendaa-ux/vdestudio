@@ -1235,6 +1235,178 @@ button.kchip{cursor:pointer;color:var(--accent);font-weight:600}
 .hint-tip{position:fixed;left:0;top:0;z-index:300;pointer-events:none;max-width:260px;background:#16033a;color:#fff;font-size:12px;line-height:1.4;padding:6px 10px;border-radius:7px;box-shadow:0 8px 24px -8px rgba(22,3,58,.5);opacity:0;transition:opacity .12s;white-space:normal}
 .hint-tip.on{opacity:1}
 :root[data-theme="dark"] .hint-tip{background:#f3eefc;color:#16033a}
+
+/* ===================================================================
+   VDE Studio 2.0 — cores da plataforma VDE (roxo #5a009f + magenta
+   #c20ab5), Poppins, superfícies claras e arredondadas, sem brilho,
+   sem granulado e sem degradê. Layout em painéis soltos.
+   =================================================================== */
+:root,:root[data-theme="light"]{
+  --vde:#5a009f; --vde-2:#7a1fc4; --mag:#c20ab5; --sol:#fdd60a;
+  --canvas:#efedf3; --surface:#ffffff; --surface-2:#f7f7f9; --surface-3:#f1eff5;
+  --line:#e4e2ea; --line-soft:#eeedf2;
+  --text:#18171c; --text-2:#535162; --text-3:#848198;
+  --accent:#5a009f; --accent-2:#7a1fc4; --accent-grad:#5a009f; --accent-soft:#f3ebfb; --accent-ink:#fff;
+  --r-lg:24px; --r:18px; --r-s:12px; --r-xs:8px;
+  --sh-1:0 1px 2px rgba(24,23,28,.04);
+  --sh-2:0 1px 2px rgba(24,23,28,.04),0 10px 24px -14px rgba(24,23,28,.18);
+  --sh-3:0 24px 50px -24px rgba(24,23,28,.3);
+  --shadow-pop:0 40px 90px -30px rgba(24,10,40,.45);
+  --glow:none; --glass:#fff;
+}
+:root[data-theme="dark"]{
+  --canvas:#0f0d14; --surface:#18161f; --surface-2:#1e1b27; --surface-3:#25212f;
+  --line:#2d2939; --line-soft:#25212f;
+  --text:#f2f0f6; --text-2:#b4b0c2; --text-3:#7f7a90;
+  --accent:#b56cf2; --accent-2:#c98af5; --accent-grad:#7a1fc4; --accent-soft:#2a1d3a;
+  --sh-1:0 1px 2px rgba(0,0,0,.4); --sh-2:0 1px 2px rgba(0,0,0,.4),0 10px 24px -14px rgba(0,0,0,.6);
+}
+body{background:var(--canvas);background-image:none;color:var(--text)}
+
+/* ---------- estrutura em painéis ---------- */
+@media (min-width:881px){
+  .app{padding:12px;gap:12px;--grid:244px minmax(0,1fr)}
+  aside{border-radius:28px;border:1px solid var(--line-soft)}
+  main{gap:12px}
+  .topbar{border-radius:999px;border:1px solid var(--line-soft)!important;padding:8px 8px 8px 22px!important}
+  .view{padding:2px 0 8px}
+  .board{padding:2px 2px 10px}
+  .filterbar{border-radius:20px;border:1px solid var(--line-soft)!important}
+  .banner{border-radius:16px;border:0}
+}
+
+/* ---------- barra lateral clara ---------- */
+aside{background:var(--surface);color:var(--text-2)}
+aside::before,aside::after{display:none!important}
+.brand{padding:22px 20px 14px}
+.brand b{color:var(--text);font-size:15px}
+.mark{background:var(--accent-soft);box-shadow:none;border-radius:12px;width:34px;height:34px}
+:root[data-theme="dark"] .mark{background:#fff}
+.navlabel{color:var(--text-3);font-size:10.5px;letter-spacing:.12em;font-weight:500;padding:14px 12px 6px}
+.nav-i{color:var(--text-2);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:500}
+.nav-i:hover{background:var(--surface-3);color:var(--text)}
+.nav-i[aria-current="true"]{background:var(--vde);color:#fff;box-shadow:none}
+:root[data-theme="dark"] .nav-i[aria-current="true"]{background:#7a1fc4}
+.nav-i[aria-current="true"]::before{display:none}
+.nav-i[aria-current="true"] .ic{color:#fff;filter:none}
+.nav-i .pill{background:var(--surface-3);color:var(--text-2);font-weight:600}
+.nav-i[aria-current="true"] .pill{background:rgba(255,255,255,.2);color:#fff}
+.nav-i .pill.novo{background:var(--sol);color:#18171c}
+.navorg{color:var(--text-3);border-radius:999px}
+.navorg:hover{background:var(--surface-3)}
+.side-foot{border-top:1px solid var(--line-soft)}
+.who{color:var(--text-2)}
+.who b{color:var(--text)}
+.who:hover{background:var(--surface-3)}
+.who img{box-shadow:none}
+.who-ph{background:var(--accent-soft);color:var(--accent)}
+.ghost-d{background:var(--surface-2);border:1px solid var(--line-soft);color:var(--text-2);border-radius:999px}
+.ghost-d:hover{background:var(--surface-3);color:var(--text)}
+
+/* ---------- topo ---------- */
+.topbar{background:var(--surface);box-shadow:none;border-bottom:0}
+.vt h1{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.search{background:var(--surface-2);border:1px solid transparent;border-radius:999px;height:40px;padding:0 15px}
+.search:focus-within{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.burger{border-radius:999px;width:40px;height:40px}
+
+/* ---------- botões em pílula ---------- */
+.btn{height:40px;padding:0 18px;border-radius:999px;background:var(--vde);font-weight:600;box-shadow:none}
+.btn:hover{background:#48007f;transform:none;filter:none;box-shadow:none}
+:root[data-theme="dark"] .btn{background:#7a1fc4}
+:root[data-theme="dark"] .btn:hover{background:#8a33d4}
+:root[data-theme="dark"] .btn.sec{background:var(--surface);color:var(--text)}
+:root[data-theme="dark"] .btn.sec:hover{background:var(--surface-2)}
+:root[data-theme="dark"] .btn.camp{background:var(--mag)}
+.btn.sec{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:999px;box-shadow:none}
+.btn.sec:hover{background:var(--surface-2);border-color:var(--text-3);box-shadow:none}
+.btn.icon{width:40px;border-radius:50%}
+.btn.camp{background:var(--mag)}
+.btn.camp:hover{background:#a80a9d}
+.segs{border-radius:999px;padding:3px}
+.segs button{border-radius:999px}
+.segs button[aria-pressed="true"]{background:var(--vde);box-shadow:none}
+.x{border-radius:50%;background:var(--surface-2)}
+.x:hover{transform:none}
+
+/* ---------- campos ---------- */
+select.sel,input.inp,textarea.inp{border-radius:12px;border-color:#d6d5dd;background:var(--surface)}
+:root[data-theme="dark"] select.sel,:root[data-theme="dark"] input.inp,:root[data-theme="dark"] textarea.inp{border-color:var(--line)}
+select.sel{height:40px;padding:0 12px}
+.inp:focus,select.sel:focus{box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* ---------- kanban ---------- */
+.board{gap:12px}
+.col{background:var(--surface);border:1px solid var(--line-soft);border-radius:24px;box-shadow:none}
+.col::before{display:none}
+.col-h{padding:14px 14px 10px}
+.colname{font-size:13.5px;font-weight:600}
+.count{background:var(--surface-3);color:var(--text-2);border-radius:999px;padding:1px 8px;font-weight:600}
+.col-b{gap:8px;padding:0 10px 10px}
+.card{background:var(--surface-2);border:1px solid transparent;border-radius:16px;box-shadow:none}
+.card:hover{background:var(--surface);border-color:var(--line);box-shadow:var(--sh-2);transform:none}
+.col-add{border-radius:999px;border-style:solid;border-color:var(--line-soft);background:var(--surface-2)}
+.col-add:hover{background:var(--accent-soft);border-color:transparent}
+.addcol{border-radius:24px}
+.tag,.tagx,.kchip{border-radius:999px}
+.when.late{color:#d4183d}
+
+/* ---------- painéis, folhas e avisos ---------- */
+.panel,.gcal,.cal-grid,.kpi,.mo,.mtipo,.rows{border-radius:24px}
+.kpi{background:var(--surface)}
+.scrim{background:linear-gradient(126deg,rgba(8,0,14,.42) 6%,rgba(90,0,159,.42) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet{border-radius:32px;border:0;box-shadow:var(--shadow-pop)}
+.sheet::before{display:none}
+.sh-h{padding:22px 26px 10px}
+.sh-h h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.sh-b{padding:6px 26px 20px}
+.sh-f{background:var(--surface);border-top:1px solid var(--line-soft);padding:14px 26px}
+.toast{border-radius:999px}
+.cell.today .cell-n b,.gcal-d.today b{background:var(--vde)}
+.gcal-hd{background:var(--vde)}
+.lembar{border-radius:18px}
+.lembar-i{background:var(--vde)}
+@media (max-width:880px){
+  aside{background:var(--surface)}
+  .topbar{border-bottom:1px solid var(--line-soft)}
+  .sheet{border-radius:28px 28px 0 0}
+}
+
+/* ---------- campanha ---------- */
+.cp-sheet{width:min(720px,calc(100vw - 28px))}
+.cp-steps{display:flex;gap:8px;flex-wrap:wrap}
+.cp-steps span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--text-3);padding:4px 12px 4px 4px;border-radius:999px;background:var(--surface-2)}
+.cp-steps i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--surface-3);color:var(--text-2)}
+.cp-steps .on{color:var(--text);background:var(--accent-soft)}
+.cp-steps .on i{background:var(--vde);color:#fff}
+.cp-steps .ok i{background:var(--mag);color:#fff}
+.cp-q{margin:4px 0 0;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
+.cp-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cp-opt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px;border-radius:20px;border:1.5px solid var(--line);background:var(--surface);transition:border-color .12s,background .12s}
+.cp-opt b{font-size:16px;font-weight:700;color:var(--text)}
+.cp-opt span{font-size:12px;color:var(--text-2);line-height:1.4}
+.cp-opt:hover{border-color:var(--vde);background:var(--accent-soft)}
+.cp-opt[aria-pressed="true"]{border-color:var(--vde);background:var(--accent-soft)}
+.cp-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cp-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.cp-sec .fclear{text-transform:none;letter-spacing:0;font-size:12px}
+.cp-l{display:flex;flex-direction:column;gap:6px}
+.cp-i{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--surface-2);border:1px solid transparent}
+.cp-i.on{background:var(--surface);border-color:var(--line)}
+.cp-ck input{width:18px;height:18px;accent-color:var(--vde);cursor:pointer}
+.cp-it{display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer}
+.cp-it b{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--text)}
+.cp-i:not(.on) .cp-it b{color:var(--text-2);font-weight:500}
+.cp-i:not(.on) .cp-d{opacity:.5}
+.cp-d{height:36px!important;font-size:12.5px}
+.cp-add{display:flex;gap:8px}
+.cp-add .inp{flex:1}
+.cp-sheet .sh-f [data-criar]{margin-left:auto}
+@media (max-width:620px){
+  .cp-top{grid-template-columns:1fr}
+  .cp-i{grid-template-columns:auto minmax(0,1fr)}
+  .cp-d{grid-column:2}
+}
 </style>
 <div class="app">
   <aside id="sidebar">
@@ -1263,6 +1435,7 @@ button.kchip{cursor:pointer;color:var(--accent);font-weight:600}
       </div>
       <button class="btn sec icon" id="filterBtn" title="Filtros" aria-label="Filtros"><svg class="i i-filter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
       <button class="btn sec icon" id="themeTop" title="Claro / escuro" aria-label="Alternar tema"><svg class="i i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <button class="btn camp" data-campanha title="Montar campanha por fase e objetivo"><svg class="i i-flag" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="hide-sm">Campanha</span></button>
       <div class="newwrap" id="newWrap"><button class="btn" id="newBtn" aria-haspopup="menu" aria-expanded="false"><svg class="i i-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hide-sm">Novo post</span></button><div class="newmenu hidden" id="newMenu" role="menu"></div></div>
     </header>
     <div class="filterbar" id="filterbar"></div>
@@ -1704,7 +1877,7 @@ function normBoard(o){
   o=o||{};
   const arr=v=>Array.isArray(v)?v:[];
   const fmts=arr(o.formatos),pfs=arr(o.perfis),pls=arr(o.plataformas);
-  return{columns:arr(o.columns),cats:arr(o.cats),tags:arr(o.tags),perfis:pfs.length?pfs:PERFIS_PADRAO.map(x=>({...x})),plataformas:pls.length?pls:PLATAFORMAS_PADRAO.map(x=>({...x})),formatos:fmts.length?fmts:FORMATOS_PADRAO.map(f=>({...f})),automations:arr(o.automations),equipe:arr(o.equipe)};
+  return{columns:arr(o.columns),cats:arr(o.cats),tags:arr(o.tags),perfis:pfs.length?pfs:PERFIS_PADRAO.map(x=>({...x})),plataformas:pls.length?pls:PLATAFORMAS_PADRAO.map(x=>({...x})),formatos:fmts.length?fmts:FORMATOS_PADRAO.map(f=>({...f})),automations:arr(o.automations),equipe:arr(o.equipe),campBanco:(o.campBanco&&typeof o.campBanco==='object')?o.campBanco:{}};
 }
 async function saveBoard(next){
   S.board=normBoard(next);
@@ -6231,6 +6404,266 @@ function abrirOcorrencia(id,marcoId){
 document.addEventListener('click',ev=>{
   if(ev.target.closest('[data-irmarcos]')){S.view='marcos';store('view','marcos');render()}
 });
+
+/* =========================================================
+   Campanha: escolhe a fase, o objetivo e o marco temporal,
+   e puxa do banco os temas que têm que ser falados nesse momento.
+   Cada tema escolhido cai na coluna do kanban (ou no banco de ideias).
+   ========================================================= */
+const CAMP_FASES=[
+  {id:'1f',nome:'1ª fase',sub:'OAB · prova objetiva',fase:['1ª fase','1ª e 2ª fase']},
+  {id:'2f',nome:'2ª fase',sub:'OAB · peça e discursivas',fase:['2ª fase','1ª e 2ª fase']},
+  {id:'3f',nome:'3ª fase',sub:'Próxima etapa',fase:[]},
+  {id:'noc',nome:'Nocaute',sub:'Revisão Nocaute',prod:'Revisão Nocaute'}
+];
+const CAMP_OBJ={
+  captura:{nome:'Captura',sub:'Gerar lista: aulão, material gratuito, inscrição',data:'Início da captação'},
+  venda:{nome:'Venda',sub:'Carrinho aberto da turma',data:'Abertura das vendas'},
+  prova:{nome:'Reta final e prova',sub:'Véspera, dia da prova e gabarito',data:'Dia da prova'},
+  resultado:{nome:'Resultado',sub:'Saiu o resultado, recursos e próximos passos',data:'Dia do resultado'},
+  durante:{nome:'Durante a revisão',sub:'Aulas ao vivo, lembretes e materiais do dia',data:'1º dia de aula'}
+};
+const campObjsDe=f=>f==='noc'?['captura','durante','venda']:['captura','venda','prova','resultado'];
+/* q: antes | dia | depois · d: dias · f: formato */
+const CAMP_BANCO={
+  captura:[
+    ['Teaser: vem aí algo novo pra {fase}','antes',3,'Story'],
+    ['Abertura das inscrições do aulão gratuito de {fase}','dia',0,'Carrossel'],
+    ['Erros que podem te reprovar na {fase}','depois',1,'Reels'],
+    ['O que mais cai na {fase} (material gratuito no ManyChat)','depois',2,'Reels'],
+    ['Cronograma gratuito de estudos pra {fase}','depois',3,'Carrossel'],
+    ['Aprovado conta: como eu estudei pra {fase}','depois',4,'Reels'],
+    ['Bastidores do time VDE preparando o aulão','depois',5,'Story'],
+    ['Última chance de se inscrever no aulão','depois',6,'Story']
+  ],
+  venda:[
+    ['Aquecimento: você está estudando do jeito certo pra {fase}?','antes',3,'Reels'],
+    ['Live de lançamento da turma de {fase}','dia',0,'Live'],
+    ['Carrinho aberto: tudo o que tem na turma de {fase}','dia',0,'Carrossel'],
+    ['Diferenciais da turma VDE de {fase}','depois',1,'Carrossel'],
+    ['Prova social: aprovados VDE na {fase}','depois',2,'Reels'],
+    ['Quebra de objeção: “não tenho tempo pra estudar”','depois',3,'Reels'],
+    ['Tour pela plataforma e pelo app VDE','depois',4,'Reels'],
+    ['Garantia VDE: estude sem risco','depois',5,'Post estático'],
+    ['Últimas vagas com bônus','depois',6,'Story'],
+    ['Encerramento das vendas','depois',7,'Story']
+  ],
+  prova:[
+    ['Contagem regressiva: falta 1 semana pra {fase}','antes',7,'Story'],
+    ['O que revisar em cada matéria na véspera','antes',3,'Carrossel'],
+    ['Como é a fiscalização da FGV no dia da prova','antes',2,'Reels'],
+    ['Checklist do que levar no dia da prova','antes',1,'Carrossel'],
+    ['Recado dos professores pra véspera','antes',1,'Reels'],
+    ['Boa prova, oabeiro!','dia',0,'Story'],
+    ['O que você achou da prova?','dia',0,'Post estático'],
+    ['Correção ao vivo e gabarito extraoficial','dia',0,'Live'],
+    ['Questões passíveis de anulação e recurso','depois',2,'Carrossel']
+  ],
+  resultado:[
+    ['Quando sai o resultado da {fase}?','antes',2,'Story'],
+    ['Saiu o resultado! Como consultar','dia',0,'Post estático'],
+    ['Comemoração: aprovados VDE','dia',0,'Reels'],
+    ['Não passou? O que fazer agora','depois',1,'Carrossel'],
+    ['Prazo e passo a passo do recurso','depois',1,'Carrossel'],
+    ['Depoimentos de aprovados','depois',3,'Reels'],
+    ['Próximo passo: como se preparar pra próxima etapa','depois',4,'Carrossel']
+  ],
+  durante:[
+    ['Começa hoje: Revisão Nocaute dia 01','dia',0,'Story'],
+    ['Programação do dia (feed e story)','dia',0,'Story'],
+    ['Lembrete da aula de hoje','dia',0,'Story'],
+    ['Melhores momentos da aula de ontem','depois',1,'Reels'],
+    ['Material do dia no ManyChat','depois',1,'Reels'],
+    ['Encerramento do Nocaute e recado dos professores','depois',5,'Reels']
+  ],
+  captura_noc:[
+    ['Vem aí a Revisão Nocaute','antes',3,'Story'],
+    ['Inscrições abertas: Revisão Nocaute 100% gratuita','dia',0,'Carrossel'],
+    ['Programação completa do Nocaute, dia a dia','depois',1,'Carrossel'],
+    ['Por que revisar com o Nocaute na reta final','depois',2,'Reels'],
+    ['App Nocaute: como acessar','depois',3,'Reels'],
+    ['Amanhã começa o Nocaute: se inscreve','depois',5,'Story']
+  ],
+  venda_noc:[
+    ['Oferta exclusiva pra quem fez o Nocaute','dia',0,'Carrossel'],
+    ['Depoimentos de quem revisou com o Nocaute','depois',1,'Reels'],
+    ['O que vem depois da revisão: próxima turma','depois',2,'Carrossel'],
+    ['Últimas horas da oferta','depois',3,'Story']
+  ]
+};
+const CAMP_CICLO={
+  captura:/inscri|edital|prepara|cronograma/,
+  venda:/prepara|cronograma|inscri/,
+  prova:/reta final|vespera|dia da prova|pos-prova|prova e pos/,
+  resultado:/resultado|recurso|ouvidoria|repescagem/,
+  durante:/reta final|vespera/
+};
+function campBancoChave(f,o){return f+'|'+o}
+function campSugestoes(f,o){
+  const fase=CAMP_FASES.find(x=>x.id===f);
+  const base=(f==='noc'&&CAMP_BANCO[o+'_noc'])||CAMP_BANCO[o]||[];
+  const padrao=base.map(([t,q,d,fm],i)=>({id:'p'+i,t:t.replace(/\{fase\}/g,fase.nome),quando:q,dias:d,fmt:fm,orig:'padrao'}));
+  const salvos=((S.board.campBanco||{})[campBancoChave(f,o)]||[]).map(t=>({...t,orig:'salvo'}));
+  return [...salvos,...padrao];
+}
+/* o que já foi postado nesse mesmo momento, no histórico do Trello */
+function campHistorico(f,o){
+  if(f==='3f')return[];
+  let b;try{b=banco('oab')}catch(e){return[]}
+  const fase=CAMP_FASES.find(x=>x.id===f),rx=CAMP_CICLO[o];
+  const vistos=new Set();
+  return b.itens.filter(r=>{
+    if(r._ph||!r.titulo||r.titulo.length<12||/^\(/.test(r.titulo))return false;
+    if(f==='noc'){if(!(r.produtos||[]).includes('Revisão Nocaute'))return false}
+    else if(fase.fase.length&&!fase.fase.includes(r.fase))return false;
+    const cic=norm((r.ciclo||[]).join(' '));
+    if(o==='venda'||o==='captura'){if(!/Vendas|captação|Avisos/.test(r.categoria)&&!(rx&&rx.test(cic)))return false}
+    else if(!(rx&&rx.test(cic)))return false;
+    const k=norm(r.titulo);if(vistos.has(k))return false;vistos.add(k);return true;
+  }).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))).slice(0,12)
+    .map(r=>({id:'h'+r.id,t:r.titulo,quando:'dia',dias:0,fmt:r.formato&&r.formato!=='Não informado'?r.formato:'',orig:'hist',quandoFoi:r.data,obs:r.copy||'',url:r.url}));
+}
+function campProxData(f,o){
+  const fase=CAMP_FASES.find(x=>x.id===f);
+  const rxF=f==='noc'?/nocaute/i:new RegExp(fase.nome.replace('ª','[ªa]'),'i');
+  const rxO={captura:/capta|inscri|aul[aã]o/i,venda:/venda|lan[cç]|carrinho|turma/i,prova:/prova|exame/i,resultado:/resultado/i,durante:/nocaute|aula|in[ií]cio/i}[o];
+  const evs=[...S.events.values()].filter(e=>e.date>=HOJE&&rxF.test(e.title||'')&&rxO.test(e.title||'')).sort((a,b)=>a.date.localeCompare(b.date));
+  return evs[0]?evs[0].date:'';
+}
+function campDataTema(base,t){
+  if(!base)return'';
+  const n=Math.max(0,+t.dias||0);
+  return t.quando==='antes'?somaDias(base,-n):t.quando==='depois'?somaDias(base,n):base;
+}
+function campQuando(t){
+  const n=+t.dias||0;
+  if(t.quando==='antes')return n===1?'1 dia antes':n+' dias antes';
+  if(t.quando==='depois')return n===1?'1 dia depois':n+' dias depois';
+  return 'No dia';
+}
+function campFormatoId(nm){
+  if(!nm)return null;
+  const n=norm(nm),fs=S.board.formatos||[];
+  const f=fs.find(x=>norm(x.name)===n)||fs.find(x=>n.includes(norm(x.name))||norm(x.name).includes(n));
+  return f?f.id:null;
+}
+function abrirCampanha(){
+  if(!S.canWrite){aviso('Você tem acesso de leitura neste board.');return}
+  const st={passo:1,fase:null,obj:null,data:'',destino:null,itens:[],marcar:true,extras:[]};
+  const destinos=()=>[['__ideia','Banco de ideias'],...S.board.columns.map(c=>[c.id,c.name])];
+  const destPadrao=()=>{const c=S.board.columns.find(c=>/produ/i.test(c.name))||S.board.columns.find(c=>/ideia|briefing/i.test(c.name))||S.board.columns[0];return c?c.id:'__ideia'};
+  const optDest=sel=>destinos().map(([v,n])=>`<option value="${esc(v)}" ${sel===v?'selected':''}>${esc(n)}</option>`).join('');
+  const passos=()=>`<div class="cp-steps">${['Fase','Objetivo','Temas'].map((n,i)=>`<span class="${st.passo===i+1?'on':st.passo>i+1?'ok':''}"><i>${st.passo>i+1?I('check',12):i+1}</i>${n}</span>`).join('')}</div>`;
+  let ui;
+  const pintar=()=>{
+    const el=ui.el,b=$('.sh-b',el),f=$('.sh-f',el);
+    const fase=CAMP_FASES.find(x=>x.id===st.fase);
+    if(st.passo===1){
+      b.innerHTML=passos()+`<p class="cp-q">Qual fase dessa campanha?</p>
+        <div class="cp-opts">${CAMP_FASES.map(x=>`<button class="cp-opt" data-fase="${x.id}" aria-pressed="${st.fase===x.id}"><b>${esc(x.nome)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
+      f.innerHTML=`<button class="btn sec" data-no>Cancelar</button>`;
+      $$('[data-fase]',b).forEach(x=>x.onclick=()=>{st.fase=x.dataset.fase;st.obj=null;st.passo=2;pintar()});
+    }else if(st.passo===2){
+      b.innerHTML=passos()+`<p class="cp-q">${esc(fase.nome)}: qual o objetivo?</p>
+        <div class="cp-opts">${campObjsDe(st.fase).map(o=>`<button class="cp-opt" data-obj="${o}" aria-pressed="${st.obj===o}"><b>${esc(CAMP_OBJ[o].nome)}</b><span>${esc(CAMP_OBJ[o].sub)}</span></button>`).join('')}</div>`;
+      f.innerHTML=`<button class="btn sec" data-volta>${I('arrowleft',15)}Voltar</button>`;
+      $$('[data-obj]',b).forEach(x=>x.onclick=()=>{
+        if(st.obj!==x.dataset.obj){
+          st.obj=x.dataset.obj;st.data=campProxData(st.fase,st.obj);st.destino=st.destino||destPadrao();
+          const sug=campSugestoes(st.fase,st.obj),hist=campHistorico(st.fase,st.obj);
+          st.itens=[...sug.map(t=>({...t,on:true,dest:st.destino})),...hist.map(t=>({...t,on:false,dest:'__ideia'}))];
+        }
+        st.passo=3;pintar();
+      });
+    }else{
+      const obj=CAMP_OBJ[st.obj];
+      const linha=t=>{const dt=campDataTema(st.data,t);
+        return `<div class="cp-i ${t.on?'on':''}" data-ci="${esc(t.id)}">
+          <label class="cp-ck"><input type="checkbox" ${t.on?'checked':''} data-cck aria-label="Incluir ${esc(t.t)}"></label>
+          <div class="cp-it"><b>${esc(t.t)}</b>
+            <span class="rsub">${t.orig==='hist'?`Já postado em ${fmtCurto(t.quandoFoi)}${t.quandoFoi?' de '+t.quandoFoi.slice(0,4):''}`:esc(campQuando(t))+(dt?' · '+fmtCurto(dt):'')}${t.fmt?' · '+esc(t.fmt):''}</span></div>
+          <select class="sel cp-d" data-cdest aria-label="Para onde vai">${optDest(t.dest)}</select>
+        </div>`};
+      const sug=st.itens.filter(t=>t.orig!=='hist'),hist=st.itens.filter(t=>t.orig==='hist'),n=st.itens.filter(t=>t.on).length;
+      b.innerHTML=passos()+`<p class="cp-q">${esc(fase.nome)} · ${esc(obj.nome)}</p>
+        <div class="cp-top">
+          <div><label class="f" for="cpData">${esc(obj.data)}</label><input class="inp" type="date" id="cpData" value="${esc(st.data)}"></div>
+          <div><label class="f" for="cpDest">Mandar tudo para</label><select class="sel" id="cpDest">${optDest(st.destino)}</select></div>
+        </div>
+        <p class="rsub" style="margin:2px 0 0">${st.data?'As datas dos posts são calculadas a partir desse dia.':'Sem data, os posts entram sem dia marcado.'}</p>
+        <div class="cp-sec"><span>Temas que têm que ser falados</span><button class="fclear" data-todos="s">${sug.every(t=>t.on)?'Desmarcar todos':'Marcar todos'}</button></div>
+        <div class="cp-l">${sug.map(linha).join('')}</div>
+        <div class="cp-add"><input class="inp" id="cpNovo" placeholder="Novo tema para este banco e Enter"><button class="btn sec" id="cpAdd">${I('plus',15)}Incluir</button></div>
+        ${hist.length?`<div class="cp-sec"><span>Já postamos nesse momento (Trello)</span><button class="fclear" data-todos="h">${hist.every(t=>t.on)?'Desmarcar todos':'Marcar todos'}</button></div>
+        <div class="cp-l">${hist.map(linha).join('')}</div>`:''}
+        <label class="chk" style="margin-top:6px"><input type="checkbox" id="cpMarca" ${st.marcar?'checked':''} ${st.data?'':'disabled'}><span>Marcar a campanha no calendário de Acontecimentos</span></label>`;
+      f.innerHTML=`<button class="btn sec" data-volta>${I('arrowleft',15)}Voltar</button><button class="btn" data-criar ${n?'':'disabled'}>${n===1?'Incluir 1 tema':`Incluir ${n} temas`}</button>`;
+      const achar=id=>st.itens.find(t=>t.id===id);
+      $('#cpData',b).onchange=e=>{st.data=e.target.value;pintar()};
+      $('#cpDest',b).onchange=e=>{st.destino=e.target.value;st.itens.forEach(t=>{if(t.orig!=='hist')t.dest=st.destino});pintar()};
+      $('#cpMarca',b).onchange=e=>{st.marcar=e.target.checked};
+      $$('[data-ci]',b).forEach(r=>{
+        const t=achar(r.dataset.ci);
+        $('[data-cck]',r).onchange=e=>{t.on=e.target.checked;pintar()};
+        $('[data-cdest]',r).onchange=e=>{t.dest=e.target.value};
+        $('.cp-it',r).onclick=()=>{t.on=!t.on;pintar()};
+      });
+      $$('[data-todos]',b).forEach(x=>x.onclick=()=>{
+        const g=st.itens.filter(t=>(t.orig==='hist')===(x.dataset.todos==='h')),v=!g.every(t=>t.on);
+        g.forEach(t=>t.on=v);pintar();
+      });
+      const novo=$('#cpNovo',b);
+      const add=()=>{
+        const txt=novo.value.trim();if(!txt){novo.focus();return}
+        const t={id:nid(),t:txt,quando:'dia',dias:0,fmt:''};
+        const k=campBancoChave(st.fase,st.obj),cb={...(S.board.campBanco||{})};
+        cb[k]=[...(cb[k]||[]),t];
+        saveBoard({...S.board,campBanco:cb});
+        const i=st.itens.findIndex(x=>x.orig==='hist');
+        st.itens.splice(i<0?st.itens.length:i,0,{...t,orig:'salvo',on:true,dest:st.destino});
+        pintar();setTimeout(()=>{const x=$('#cpNovo',ui.el);if(x)x.focus()},0);
+      };
+      $('#cpAdd',b).onclick=add;
+      novo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+      $('[data-criar]',f).onclick=async ev=>{ev.currentTarget.disabled=true;await campCriar(st);ui.fechar()};
+    }
+    const no=$('[data-no]',f);if(no)no.onclick=ui.fechar;
+    const vt=$('[data-volta]',f);if(vt)vt.onclick=()=>{st.passo--;pintar()};
+  };
+  ui=abrirFolha({titulo:'Nova campanha',corpo:'',rodape:'<span></span>',ligar:el=>el.classList.add('cp-sheet')});
+  pintar();
+}
+async function campCriar(st){
+  const fase=CAMP_FASES.find(x=>x.id===st.fase),obj=CAMP_OBJ[st.obj];
+  const nomeCamp=`${fase.nome} · ${obj.nome}`;
+  const perfil=perfilDoBanco('oab')||S.filters.perfis[0]||null;
+  /* tag da campanha, para filtrar no kanban */
+  let tags=[...(S.board.tags||[])],tag=tags.find(t=>norm(t.name)===norm('Campanha '+nomeCamp));
+  if(!tag){tag={id:nid(),name:'Campanha '+nomeCamp,color:st.fase==='noc'?'#c20ab5':'#5a009f'};tags.push(tag);await saveBoard({...S.board,tags})}
+  const cid=nid(),sel=st.itens.filter(t=>t.on);
+  let np=0,ni=0;
+  for(const t of sel){
+    const date=t.orig==='hist'?'':campDataTema(st.data,t);
+    if(t.dest==='__ideia'){
+      await putIdeia(nid(),{title:t.t,note:t.obs||'',ref:t.url||'',tags:[tag.id],perfil,createdAt:new Date().toISOString(),createdBy:S.me.id||null,scheduledPostId:null,origem:'campanha',campanha:cid});
+      ni++;
+    }else{
+      const fm=campFormatoId(t.fmt);
+      await putPost(nid(),{title:t.t,brief:t.obs||'',col:t.dest,cat:null,tags:[tag.id],people:[],perfil,plats:[],forms:fm?[fm]:[],
+        date,time:'',channel:'',link:'',cover:null,checks:[],files:[],archived:false,order:Date.now()%1e7,tipo:'post',
+        campanha:{id:cid,fase:st.fase,obj:st.obj,data:st.data||''},createdAt:new Date().toISOString(),createdBy:S.me.id||null},{quieto:true});
+      np++;
+    }
+  }
+  if(st.marcar&&st.data){
+    const ds=sel.map(t=>campDataTema(st.data,t)).filter(Boolean).sort();
+    const de=ds[0]&&ds[0]<st.data?ds[0]:st.data,ate=ds.length&&ds[ds.length-1]>st.data?ds[ds.length-1]:'';
+    await putEvento(nid(),{title:'Campanha '+nomeCamp,date:de,end:ate,color:st.fase==='noc'?'#ffd5f6':'#e9dcfb',tx:'#1a171c',
+      cat:'campanha',live:false,star:false,show:true,notes:`${obj.data}: ${fmtCurto(st.data)}. ${sel.length} temas.`,campanha:cid});
+  }
+  aviso([np?`${np} ${np===1?'post criado':'posts criados'} no kanban`:'',ni?`${ni} ${ni===1?'ideia guardada':'ideias guardadas'}`:''].filter(Boolean).join(' e ')+'.');
+}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-campanha]'))abrirCampanha()});
 
 function tema(){
   const t=store('tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
